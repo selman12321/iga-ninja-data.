@@ -1277,7 +1277,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.24" data-en="Prototype v4.24">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.25" data-en="Prototype v4.25">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -1336,8 +1336,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
       <div class="hd"><i class="hi"></i><div class="h2" id="ctrlTitle">Nasıl oynamak istersin?</div></div>
       <div class="sec ln" id="ctrlSub" hidden data-tr="Kontrolcü" data-en="Controller">Kontrolcü</div>
       <div class="ctrlpick">
-        <button class="btn" id="ctrlSwipe" data-tr="Kaydır" data-en="Swipe">Kaydır<small data-tr="Yukarı kaydır: zıpla. Aşağı kaydır: eğil. Ekranın soluna dokun: saldır." data-en="Swipe up: jump. Swipe down: duck. Tap the left side of the screen: attack.">Yukarı kaydır: zıpla. Aşağı kaydır: eğil. Ekranın soluna dokun: saldır.</small></button>
-        <button class="btn" id="ctrlBtn" data-tr="Düğmeler" data-en="Buttons">Düğmeler<small data-tr="Yukarı kaydır: zıpla. Aşağı kaydır: kay. Ekranın soluna dokun: saldır. Ekranda Bıçak ve Kanca düğmeleri." data-en="Swipe up: jump. Swipe down: slide. Tap the left side of the screen: attack. On-screen Knife and Hook buttons.">Yukarı kaydır: zıpla. Aşağı kaydır: kay. Ekranın soluna dokun: saldır. Ekranda Bıçak ve Kanca düğmeleri.</small></button>
+        <button class="btn" id="ctrlSwipe" data-tr="Kaydır" data-en="Swipe">Kaydır<small data-tr="Yukarı kaydır: zıpla. Aşağı kaydır: eğil. Ekranın sağına dokun: saldır." data-en="Swipe up: jump. Swipe down: duck. Tap the right side of the screen: attack.">Yukarı kaydır: zıpla. Aşağı kaydır: eğil. Ekranın sağına dokun: saldır.</small></button>
+        <button class="btn" id="ctrlBtn" data-tr="Düğmeler" data-en="Buttons">Düğmeler<small data-tr="Yukarı kaydır: zıpla. Aşağı kaydır: kay. Ekranın sağına dokun: saldır. Ekranda Bıçak ve Kanca düğmeleri." data-en="Swipe up: jump. Swipe down: slide. Tap the right side of the screen: attack. On-screen Knife and Hook buttons.">Yukarı kaydır: zıpla. Aşağı kaydır: kay. Ekranın sağına dokun: saldır. Ekranda Bıçak ve Kanca düğmeleri.</small></button>
       </div>
       <div id="sndSec" hidden><div class="sec ln" data-tr="Ses ve Müzik" data-en="Sound &amp; Music">Ses ve Müzik</div><div class="ctrlpick langpick sndpick"><div class="vol" id="musBox"><button class="btn sel" id="musicBtn" data-tr="Müzik" data-en="Music">Müzik</button><input type="range" id="musRange" min="0" max="100" step="5" value="100"></div><div class="vol" id="sfxBox"><button class="btn sel" id="sfxBtn" data-tr="Ses" data-en="Sound">Ses</button><input type="range" id="sfxRange" min="0" max="100" step="5" value="100"></div></div></div>
       <div id="langSec" hidden><div class="sec ln" data-tr="Dil" data-en="Language">Dil</div><div class="ctrlpick langpick"><button class="btn sel" id="langTr">Türkçe</button><button class="btn" id="langEn">English</button></div></div>
@@ -1437,7 +1437,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     const H = 360, GROUND = 280, HIDE_R = 70;
     const $ = id => document.getElementById(id);
     const cv = $("cv"), stage = $("stage");
-    let ctx = cv.getContext("2d");
+    let ctx = cv.getContext("2d", { alpha: false });
     let layoutRng = null;
     function layoutRandom() { return layoutRng ? layoutRng() : Math.random(); }
     function seededLayout(zone, chunk) {
@@ -2674,7 +2674,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         return out;
     }
     let scale = 1;
-    const QDPR = [1.5, 1.25, 1], FPS = { rl: 0, rs: [], div: 1, k: 0, n: 0, sum: 0, slow: 0, bad: 0 };
+    const QDPR = [2, 1.75, 1.5], FPS = { rl: 0, rs: [], div: 1, k: 0, n: 0, sum: 0, slow: 0, bad: 0 };
     function resize() {
         const app = $("app");
         const portrait = innerHeight > innerWidth, touch = matchMedia("(pointer:coarse)").matches;
@@ -2699,7 +2699,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const cw = Math.floor(W * scale), ch = Math.floor(H * scale);
         stage.style.width = cw + "px";
         stage.style.height = ch + "px";
-        const dpr = Math.min(window.devicePixelRatio || 1, touch ? QDPR[Math.min(QDPR.length - 1, save.q | 0)] : 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, touch ? QDPR[Math.min(QDPR.length - 1, save.q2 | 0)] : 2);
         cv.width = Math.round(cw * dpr);
         cv.height = Math.round(ch * dpr);
         ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
@@ -6237,7 +6237,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     });
     let swipe = null, swipeGlide = false, touchHold = false;
     addEventListener("pointerdown", e => {
-        if (state !== "play" || !G || G.dead || (e.pointerType !== "touch" && e.pointerType !== "pen") || e.clientX >= innerWidth / 2)
+        if (state !== "play" || !G || G.dead || (e.pointerType !== "touch" && e.pointerType !== "pen") || e.clientX < innerWidth / 2)
             return;
         const target = e.target;
         if (target.closest && target.closest("button, #pauseBtn, #movePad, #devHud, .screen, #layoutBar"))
@@ -14940,9 +14940,9 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 if (FPS.n >= 150) {
                     const avg = FPS.sum / FPS.n, slowFrac = FPS.slow / FPS.n;
                     FPS.bad = (avg > 19.5 || slowFrac > 0.12) ? FPS.bad + 1 : 0;
-                    if (FPS.bad >= 2 && (save.q | 0) < QDPR.length - 1) {
+                    if (FPS.bad >= 2 && (save.q2 | 0) < QDPR.length - 1) {
                         FPS.bad = 0;
-                        save.q = (save.q | 0) + 1;
+                        save.q2 = (save.q2 | 0) + 1;
                         persist();
                         resize();
                     }

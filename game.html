@@ -1278,7 +1278,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.26" data-en="Prototype v4.26">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.27" data-en="Prototype v4.27">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -15163,7 +15163,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         addEventListener("pointerup", up, true);
         addEventListener("pointercancel", off, true);
     }, true);
-    window.gameIdle = () => state === "intro" || (state === "menu" && !document.querySelector(".screen:not([hidden]):not(#scMenu)"));
+    window.gameIdle = () => false;
     window.androidBack = function () {
         try {
             if (state === "intro") {

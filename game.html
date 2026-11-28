@@ -798,7 +798,13 @@ body.portrait #scMenu #playBtn{--h:calc(var(--u)*11)}
 #scCtrl .ctrlpick .btn.sel::after{content:"";position:absolute;top:calc(max(3px,.8vh) * -2.2);right:calc(max(3px,.8vh) * -1.4);width:clamp(26px,9vh,44px);height:clamp(26px,9vh,44px);background:var(--i-checkg) center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
 #scCtrl #ctrlSub{--secic:var(--i-gamepad)}
 #scCtrl #langSec,#scCtrl #fpsSec{display:flex;flex-direction:column;gap:clamp(4px,1.5vh,12px)}
-#scCtrl #fpsSec[hidden],#scCtrl #updSec[hidden]{display:none}
+#scCtrl #fpsSec[hidden],#scCtrl #updSec[hidden],#scCtrl #gqSec[hidden]{display:none}
+#scCtrl #gqSec{display:flex;flex-direction:column;gap:clamp(4px,1.5vh,12px)}
+#scCtrl #gqSec .sec{--secic:var(--i-gamepad)}
+#scCtrl #gqSec .btn::before{display:none}
+#scCtrl .gqpick{display:grid!important;grid-template-columns:repeat(4,1fr);gap:clamp(6px,1.2vw,12px)}
+#scCtrl .gqpick .btn{justify-content:center!important;padding:0 8px!important;font-size:clamp(13px,4vh,19px)!important}
+#scCtrl .gqpick .btn.sel::after{display:none}
 #scCtrl #updSec{display:flex;justify-content:center}
 #scCtrl #updBtn{border-radius:999px;padding:10px 26px;font:800 clamp(14px,4.4vh,20px)/1.1 var(--toon);color:#3a2418;background:linear-gradient(180deg,#ffdc62,#f5b928);border:max(3px,.7vh) solid #4a2a18;box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 3px 0 rgba(120,70,10,.4)}
 #scCtrl #fpsSec .sec{--secic:var(--i-gamepad)}
@@ -1283,7 +1289,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.29" data-en="Prototype v4.29">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.30" data-en="Prototype v4.30">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -1347,6 +1353,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
       </div>
       <div id="sndSec" hidden><div class="sec ln" data-tr="Ses ve Müzik" data-en="Sound &amp; Music">Ses ve Müzik</div><div class="ctrlpick langpick sndpick"><div class="vol" id="musBox"><button class="btn sel" id="musicBtn" data-tr="Müzik" data-en="Music">Müzik</button><input type="range" id="musRange" min="0" max="100" step="5" value="100"></div><div class="vol" id="sfxBox"><button class="btn sel" id="sfxBtn" data-tr="Ses" data-en="Sound">Ses</button><input type="range" id="sfxRange" min="0" max="100" step="5" value="100"></div></div></div>
       <div id="updSec" hidden><button class="btn" id="updBtn"></button></div>
+      <div id="gqSec" hidden><div class="sec ln" data-tr="Grafik" data-en="Graphics">Grafik</div><div class="ctrlpick langpick gqpick"><button class="btn" data-gq="auto" data-tr="Otomatik" data-en="Auto">Otomatik</button><button class="btn" data-gq="2" data-tr="Net" data-en="Sharp">Net</button><button class="btn" data-gq="1.5" data-tr="Dengeli" data-en="Balanced">Dengeli</button><button class="btn" data-gq="1.15" data-tr="Akıcı" data-en="Smooth">Akıcı</button></div></div>
       <div id="fpsSec" hidden><div class="sec ln" data-tr="Kare Sayacı" data-en="Frame Counter">Kare Sayacı</div><div class="ctrlpick langpick"><button class="btn" id="fpsOff" data-tr="Kapalı" data-en="Off">Kapalı</button><button class="btn" id="fpsOn" data-tr="Açık" data-en="On">Açık</button></div></div>
       <div id="langSec" hidden><div class="sec ln" data-tr="Dil" data-en="Language">Dil</div><div class="ctrlpick langpick"><button class="btn sel" id="langTr">Türkçe</button><button class="btn" id="langEn">English</button></div></div>
     </div>
@@ -2682,6 +2689,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         return out;
     }
     let scale = 1;
+    const curDprCap = touch => (save.gq && save.gq !== "auto") ? +save.gq : touch ? QDPR[Math.min(QDPR.length - 1, save.q2 | 0)] : 2;
     const QDPR = [2, 1.75, 1.5], FPS = { rl: 0, rs: [], div: 1, k: 0, n: 0, sum: 0, slow: 0, bad: 0, m0: 0, ml: 0, mc: 0, mw: 0 };
     function resize() {
         const app = $("app");
@@ -2707,7 +2715,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const cw = Math.floor(W * scale), ch = Math.floor(H * scale);
         stage.style.width = cw + "px";
         stage.style.height = ch + "px";
-        const dpr = Math.min(window.devicePixelRatio || 1, touch ? QDPR[Math.min(QDPR.length - 1, save.q2 | 0)] : 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, curDprCap(touch));
         cv.width = Math.round(cw * dpr);
         cv.height = Math.round(ch * dpr);
         ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
@@ -6408,7 +6416,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     holdBtn($("abKnife"), throwKnife);
     let ctrlFrom = "menu", ctrlThenPlay = false;
     const ctrlName = () => save.ctrl === "btn" ? TRX("D\u00FC\u011Fmeler", "Buttons") : TRX("Kayd\u0131r", "Swipe");
-    function openCtrl(from, thenPlay, settings) { ctrlFrom = from; ctrlThenPlay = thenPlay; $("ctrlBack").style.display = thenPlay ? "none" : ""; $("ctrlTitle").textContent = settings ? TRX("Ayarlar", "Settings") : TRX("Nas\u0131l oynamak istersin?", "How do you want to play?"); $("ctrlSub").hidden = !settings; $("langSec").hidden = !settings; $("fpsSec").hidden = !settings; refreshFpsSel(); updInSet = !!settings; checkUpd(); $("sndSec").hidden = !settings; if (settings) refreshSound(); $("scCtrl").classList.toggle("settings", !!settings); refreshCtrlSel(); show("ctrl"); }
+    function openCtrl(from, thenPlay, settings) { ctrlFrom = from; ctrlThenPlay = thenPlay; $("ctrlBack").style.display = thenPlay ? "none" : ""; $("ctrlTitle").textContent = settings ? TRX("Ayarlar", "Settings") : TRX("Nas\u0131l oynamak istersin?", "How do you want to play?"); $("ctrlSub").hidden = !settings; $("langSec").hidden = !settings; $("fpsSec").hidden = !settings; refreshFpsSel(); $("gqSec").hidden = !settings; refreshGq(); updInSet = !!settings; checkUpd(); $("sndSec").hidden = !settings; if (settings) refreshSound(); $("scCtrl").classList.toggle("settings", !!settings); refreshCtrlSel(); show("ctrl"); }
     function refreshCtrlSel() { $("ctrlSwipe").classList.toggle("sel", save.ctrl !== "btn" && !!save.ctrl); $("ctrlBtn").classList.toggle("sel", save.ctrl === "btn"); }
     const BUTTON_SIZE_FIELDS = [
         ["pauseBtn", TRX("Duraklat", "Pause")],
@@ -6477,6 +6485,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             .then(r => r.ok ? r.json() : null).then(j => { if (j && j.v > CUR_V) { updV = j.v; refreshUpd(); } }).catch(() => { });
     }
     $("updBtn").onclick = () => { location.href = UPD_FILE; };
+    function refreshGq() { const v = String(save.gq || "auto"); document.querySelectorAll("#gqSec [data-gq]").forEach(b => b.classList.toggle("sel", b.dataset.gq === v)); }
+    document.querySelectorAll("#gqSec [data-gq]").forEach(b => b.onclick = () => { save.gq = b.dataset.gq === "auto" ? "auto" : +b.dataset.gq; persist(); refreshGq(); resize(); });
     function refreshFpsSel() { $("fpsOn").classList.toggle("sel", !!save.fps); $("fpsOff").classList.toggle("sel", !save.fps); }
     $("fpsOn").onclick = () => { save.fps = true; persist(); refreshFpsSel(); };
     $("fpsOff").onclick = () => { save.fps = false; persist(); refreshFpsSel(); };
@@ -13164,6 +13174,139 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             }
         }
     }
+    const BGL = [null, null], BG_PAD = 700;
+    function bgLayerDraw(L, o) {
+        if (L === 0) {
+            const o1 = o, tsp = 250;
+            ctx.strokeStyle = "#9cb3c6";
+            ctx.fillStyle = "#9cb3c6";
+            ctx.lineCap = "butt";
+            for (let k = Math.floor(o1 / tsp) - 1; k < Math.floor(o1 / tsp) + Math.ceil(W / tsp) + 2; k++) {
+                const x = k * tsp - o1 + hsh(k) * 110;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(x - 16, 205);
+                ctx.lineTo(x - 9, 122);
+                ctx.moveTo(x + 16, 205);
+                ctx.lineTo(x + 9, 122);
+                ctx.moveTo(x - 14, 190);
+                ctx.lineTo(x + 11, 150);
+                ctx.moveTo(x + 14, 190);
+                ctx.lineTo(x - 11, 150);
+                ctx.moveTo(x - 12, 150);
+                ctx.lineTo(x + 12, 150);
+                ctx.stroke();
+                ctx.fillRect(x - 15, 106, 30, 18);
+                ctx.beginPath();
+                ctx.moveTo(x - 19, 107);
+                ctx.lineTo(x, 93);
+                ctx.lineTo(x + 19, 107);
+                ctx.fill();
+            }
+            ctx.fillStyle = "#a9bfd0";
+            ctx.fillRect(0, 200, W, H);
+            for (let x = -(o1 % 18); x < W; x += 18)
+                ctx.fillRect(x, 193, 10, 8);
+            ctx.fillStyle = "#96adbf";
+            for (let x = -(o1 % 140); x < W; x += 140) {
+                ctx.beginPath();
+                ctx.arc(x + 60, 214, 22, Math.PI, 0);
+                ctx.fill();
+            }
+
+            const mh = ctx.createLinearGradient(0, 120, 0, 200);
+            mh.addColorStop(0, "rgba(200,228,245,0)");
+            mh.addColorStop(1, "rgba(200,228,245,.38)");
+            ctx.fillStyle = mh;
+            ctx.fillRect(0, 120, W, 80);
+            ctx.fillStyle = "rgba(200,228,245,.38)";
+            ctx.fillRect(0, 200, W, H - 200);
+            const hz = ctx.createLinearGradient(0, 230, 0, H);
+            hz.addColorStop(0, "rgba(240,214,150,0)");
+            hz.addColorStop(1, "rgba(240,214,150,.45)");
+            ctx.fillStyle = hz;
+            ctx.fillRect(0, 230, W, H - 230);
+
+        }
+        else {
+            const o2 = o, bw = 118;
+            for (let k = Math.floor(o2 / bw) - 1; k < Math.floor(o2 / bw) + Math.ceil(W / bw) + 2; k++) {
+                const r = hsh(k + 3.7), x = k * bw - o2, w = bw - 6 + r * 26, top = 200 + Math.floor(r * 44);
+                ctx.fillStyle = "#d6b06c";
+                ctx.fillRect(x, top, w, H - top);
+                ctx.fillStyle = "#c79f5c";
+                ctx.fillRect(x + w - 14, top, 14, H - top);
+                ctx.fillStyle = "#cfa55c";
+                ctx.fillRect(x - 4, top - 6, w + 8, 8);
+                ctx.strokeStyle = "#a5824a";
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(x - 4, top - 6, w + 8, 8);
+                ctx.strokeRect(x, top + 2, w, H - top);
+                ctx.fillStyle = "#8f6a3a";
+                for (let i = 0; i < 2; i++) {
+                    if (hsh(k * 3 + i) < 0.55) {
+                        arch(x + 16 + i * 44, top + 16, 14, top + 34);
+                        ctx.fill();
+                    }
+                }
+                if (r > 0.72) {
+                    ctx.fillStyle = "#e2c07e";
+                    ctx.beginPath();
+                    ctx.arc(x + w / 2, top - 6, w * 0.24, Math.PI, 0);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+            }
+
+            ctx.globalCompositeOperation = "source-atop";
+            const mh = ctx.createLinearGradient(0, 120, 0, 200);
+            mh.addColorStop(0, "rgba(200,228,245,0)");
+            mh.addColorStop(1, "rgba(200,228,245,.38)");
+            ctx.fillStyle = mh;
+            ctx.fillRect(0, 120, W, 80);
+            ctx.fillStyle = "rgba(200,228,245,.38)";
+            ctx.fillRect(0, 200, W, H - 200);
+            const hz = ctx.createLinearGradient(0, 230, 0, H);
+            hz.addColorStop(0, "rgba(240,214,150,0)");
+            hz.addColorStop(1, "rgba(240,214,150,.45)");
+            ctx.fillStyle = hz;
+            ctx.fillRect(0, 230, W, H - 230);
+
+            ctx.globalCompositeOperation = "source-over";
+        }
+    }
+    function bgLayer(S, L, o) {
+        const k = Math.min(cv.width / W, 2.2), sw = W + BG_PAD;
+        let c = BGL[L];
+        if (!c || c.k !== k || c.W !== W || o < c.o || o + W > c.o + sw) {
+            if (!c || c.k !== k || c.W !== W) {
+                c = BGL[L] = document.createElement("canvas");
+                c.width = Math.ceil(sw * k);
+                c.height = Math.ceil((H + 4) * k);
+                c.k = k;
+                c.W = W;
+                c.x = c.getContext("2d");
+            }
+            c.o = Math.floor(o) - 60;
+            const x = c.x, oc = ctx, oW = W;
+            x.setTransform(1, 0, 0, 1, 0, 0);
+            x.clearRect(0, 0, c.width, c.height);
+            x.setTransform(k, 0, 0, k, 0, 0);
+            ctx = x;
+            W = sw;
+            try {
+                bgLayerDraw(L, c.o);
+            }
+            finally {
+                ctx = oc;
+                W = oW;
+            }
+        }
+        const sm = ctx.imageSmoothingEnabled;
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(c, Math.round((c.o - o) * k) / k, 0, c.width / k, c.height / k);
+        ctx.imageSmoothingEnabled = sm;
+    }
     function renderDesert(S) {
         const cam = S.cam;
         ctx.save();
@@ -13188,82 +13331,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             const x = ((c.x - cam * 0.04 - T * 5) % (W + 180) + W + 180) % (W + 180) - 90;
             cloud(x, c.y, c.s);
         }
-        const o1 = cam * 0.1, tsp = 250;
-        ctx.strokeStyle = "#9cb3c6";
-        ctx.fillStyle = "#9cb3c6";
-        ctx.lineCap = "butt";
-        for (let k = Math.floor(o1 / tsp) - 1; k < Math.floor(o1 / tsp) + 4; k++) {
-            const x = k * tsp - o1 + hsh(k) * 110;
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(x - 16, 205);
-            ctx.lineTo(x - 9, 122);
-            ctx.moveTo(x + 16, 205);
-            ctx.lineTo(x + 9, 122);
-            ctx.moveTo(x - 14, 190);
-            ctx.lineTo(x + 11, 150);
-            ctx.moveTo(x + 14, 190);
-            ctx.lineTo(x - 11, 150);
-            ctx.moveTo(x - 12, 150);
-            ctx.lineTo(x + 12, 150);
-            ctx.stroke();
-            ctx.fillRect(x - 15, 106, 30, 18);
-            ctx.beginPath();
-            ctx.moveTo(x - 19, 107);
-            ctx.lineTo(x, 93);
-            ctx.lineTo(x + 19, 107);
-            ctx.fill();
-        }
-        ctx.fillStyle = "#a9bfd0";
-        ctx.fillRect(0, 200, W, H);
-        for (let x = -(o1 % 18); x < W; x += 18)
-            ctx.fillRect(x, 193, 10, 8);
-        ctx.fillStyle = "#96adbf";
-        for (let x = -(o1 % 140); x < W; x += 140) {
-            ctx.beginPath();
-            ctx.arc(x + 60, 214, 22, Math.PI, 0);
-            ctx.fill();
-        }
-        const o2 = cam * 0.3, bw = 118;
-        for (let k = Math.floor(o2 / bw) - 1; k < Math.floor(o2 / bw) + 7; k++) {
-            const r = hsh(k + 3.7), x = k * bw - o2, w = bw - 6 + r * 26, top = 200 + Math.floor(r * 44);
-            ctx.fillStyle = "#d6b06c";
-            ctx.fillRect(x, top, w, H - top);
-            ctx.fillStyle = "#c79f5c";
-            ctx.fillRect(x + w - 14, top, 14, H - top);
-            ctx.fillStyle = "#cfa55c";
-            ctx.fillRect(x - 4, top - 6, w + 8, 8);
-            ctx.strokeStyle = "#a5824a";
-            ctx.lineWidth = 1.5;
-            ctx.strokeRect(x - 4, top - 6, w + 8, 8);
-            ctx.strokeRect(x, top + 2, w, H - top);
-            ctx.fillStyle = "#8f6a3a";
-            for (let i = 0; i < 2; i++) {
-                if (hsh(k * 3 + i) < 0.55) {
-                    arch(x + 16 + i * 44, top + 16, 14, top + 34);
-                    ctx.fill();
-                }
-            }
-            if (r > 0.72) {
-                ctx.fillStyle = "#e2c07e";
-                ctx.beginPath();
-                ctx.arc(x + w / 2, top - 6, w * 0.24, Math.PI, 0);
-                ctx.fill();
-                ctx.stroke();
-            }
-        }
-        const mh = ctx.createLinearGradient(0, 120, 0, 200);
-        mh.addColorStop(0, "rgba(200,228,245,0)");
-        mh.addColorStop(1, "rgba(200,228,245,.38)");
-        ctx.fillStyle = mh;
-        ctx.fillRect(0, 120, W, 80);
-        ctx.fillStyle = "rgba(200,228,245,.38)";
-        ctx.fillRect(0, 200, W, H - 200);
-        const hz = ctx.createLinearGradient(0, 230, 0, H);
-        hz.addColorStop(0, "rgba(240,214,150,0)");
-        hz.addColorStop(1, "rgba(240,214,150,.45)");
-        ctx.fillStyle = hz;
-        ctx.fillRect(0, 230, W, H - 230);
+        bgLayer(S, 0, cam * 0.1);
+        bgLayer(S, 1, cam * 0.3);
         drawStructs(S, cam);
         for (const p of S.plats) {
             if (p.street) {
@@ -14972,7 +15041,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                     }
                     if (now - FPS.m0 >= 1000) {
                         const fps = Math.round(FPS.mc * 1000 / (now - FPS.m0));
-                        fh.textContent = fps + " FPS \u00B7 " + TRX("en yava\u015F kare ", "slowest frame ") + Math.round(FPS.mw) + " ms \u00B7 " + TRX("netlik ", "sharpness ") + (Math.min(window.devicePixelRatio || 1, QDPR[Math.min(QDPR.length - 1, save.q2 | 0)])).toFixed(2) + "x";
+                        fh.textContent = fps + " FPS \u00B7 " + TRX("en yava\u015F kare ", "slowest frame ") + Math.round(FPS.mw) + " ms \u00B7 " + TRX("netlik ", "sharpness ") + (Math.min(window.devicePixelRatio || 1, curDprCap(document.body.classList.contains("touch")))).toFixed(2) + "x";
                         FPS.m0 = now;
                         FPS.mc = 0;
                         FPS.mw = 0;
@@ -14981,7 +15050,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 else
                     FPS.m0 = FPS.ml = now;
             }
-            if (state === "play" && G && !G.dead && document.body.classList.contains("touch")) {
+            if (state === "play" && G && !G.dead && document.body.classList.contains("touch") && (!save.gq || save.gq === "auto")) {
                 const d = now - last;
                 if (d > 0 && d < 250) {
                     FPS.n++;

@@ -34,6 +34,7 @@ body{margin:0;background:var(--night);color:var(--moon);font-family:var(--body);
   padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:10px;box-sizing:border-box}
 #stage{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 20px 60px rgba(0,0,0,.5);flex:none}
 #cv{display:block;width:100%;height:100%;touch-action:none}
+#storyVid::-webkit-media-controls,#storyVid::-webkit-media-controls-overlay-play-button,#storyVid::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
 #storyVid{display:none;position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:30}body.intro #storyVid{display:block}
 
 #hud{position:absolute;inset:0 0 auto 0;display:flex;align-items:center;gap:10px;padding:8px 10px;pointer-events:none}
@@ -1175,7 +1176,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
 </script>
 <div id="app">
   <div id="stage">
-    <canvas id="cv"></canvas><video id="storyVid" playsinline preload="none"></video><div id="storyBar"><button id="sbBack" aria-label="5 sn geri"><svg viewBox="0 0 24 24"><path d="M11 6v12L2.5 12zM21.5 6v12L13 12z"/></svg></button><button id="sbPlay" aria-label="Durdur"><svg class="ps" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><svg class="pl" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button><button id="sbFwd" aria-label="5 sn ileri"><svg viewBox="0 0 24 24"><path d="M13 6v12l8.5-6zM2.5 6v12L11 12z"/></svg></button><span class="tm" id="sbCur">0:00</span><input id="sbRange" type="range" min="0" max="100" step="0.1" value="0" aria-label="Zaman"><span class="tm" id="sbTot">0:00</span></div>
+    <canvas id="cv"></canvas><video id="storyVid" playsinline preload="none" disablepictureinpicture disableremoteplayback poster="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4XmNgYGAAAAAEAAEP0q3kAAAAAElFTkSuQmCC"></video><div id="storyBar"><button id="sbBack" aria-label="5 sn geri"><svg viewBox="0 0 24 24"><path d="M11 6v12L2.5 12zM21.5 6v12L13 12z"/></svg></button><button id="sbPlay" aria-label="Durdur"><svg class="ps" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><svg class="pl" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button><button id="sbFwd" aria-label="5 sn ileri"><svg viewBox="0 0 24 24"><path d="M13 6v12l8.5-6zM2.5 6v12L11 12z"/></svg></button><span class="tm" id="sbCur">0:00</span><input id="sbRange" type="range" min="0" max="100" step="0.1" value="0" aria-label="Zaman"><span class="tm" id="sbTot">0:00</span></div>
     <div id="hud" hidden>
       <div class="shelf">
         <div class="sq" id="lifeSlot" title="Can"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15 Q4 5 12 4 Q20 5 20 15 L17 15 L17 12 L7 12 L7 15 Z" fill="#9fb6dc" stroke="#1a120a" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 4 L12 12" stroke="#1a120a" stroke-width="1.2"/><path d="M3 15 L21 15 L21 18 L3 18 Z" fill="#4c6597" stroke="#1a120a" stroke-width="1.5"/></svg><span id="hudLives">3</span></div>
@@ -1276,7 +1277,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.21" data-en="Prototype v4.21">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.22" data-en="Prototype v4.22">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 

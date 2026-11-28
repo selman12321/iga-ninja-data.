@@ -1277,7 +1277,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.22" data-en="Prototype v4.22">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.23" data-en="Prototype v4.23">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -3597,6 +3597,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 G.plats.push(a, b);
                 const x0 = a.x + a.w - 8, x1 = b.x + 8, end = a.x + a.w - 6, s2 = end - HK_WIN, s1 = s2 - HK_PREP;
                 G.hookRings.push({ x: (x0 + x1) / 2, y: y - 214, x0, x1, top: y - 258, gy: y, s1, s2, end });
+                hookZone(s1 - 160, a.x + a.w + 10, y);
+                hookZone(b.x - 10, b.x + 300, y);
                 G.signs.push({ x: s1, y, txt: 1 }, { x: s2, y, txt: 1 });
                 for (let i = 0; i < 4; i++)
                     G.coins.push({ x: a.x + 60 + i * 26, y: y - 26, got: false });
@@ -3613,6 +3615,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 b.s1 = b.s2 - HK_PREP;
                 G.plats.push(a, b);
                 G.hookWalls.push(b);
+                hookZone(b.s1 - 160, a.x + a.w + 10, y);
+                hookZone(b.x - 10, b.x + 300, b.y);
                 G.signs.push({ x: b.s1, y, txt: 2 }, { x: b.s2, y, txt: 2 });
                 for (let i = 0; i < 6; i++)
                     G.coins.push({ x: b.x + 90 + i * 26, y: b.y - 26, got: false });
@@ -4156,7 +4160,11 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         }
     }
     const SAGE_R = 190;
-    function sageNear(min, max, y) { return G.props.some(o => o.type === "girl" && Math.abs(o.y - y) < 50 && max + 40 > o.x - SAGE_R && min - 40 < o.x + SAGE_R); }
+    function sageNear(min, max, y) { return G.props.some(o => o.type === "girl" && Math.abs(o.y - y) < 50 && max + 40 > o.x - SAGE_R && min - 40 < o.x + SAGE_R) || (G.hookZones || []).some(z => Math.abs(z.y - y) < 60 && max + 40 > z.x0 && min - 40 < z.x1); }
+    function hookZone(x0, x1, y) {
+        (G.hookZones = G.hookZones || []).push({ x0, x1, y });
+        G.enemies = G.enemies.filter(e => !(Math.abs(e.y - y) < 60 && (e.max + e.w + 40) > x0 && e.min - 40 < x1));
+    }
     function sageClear(gx, gy) { G.enemies = G.enemies.filter(e => !(Math.abs(e.y - gy) < 50 && (e.max + e.w + 40) > gx - SAGE_R && e.min - 40 < gx + SAGE_R)); }
     function addEnemy(x, y, min, max, type = "sword") {
         if (!layoutRng && G && G.player && G.t > 1 && !G.arena) {

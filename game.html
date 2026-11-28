@@ -1102,6 +1102,9 @@ body #scWard .card{transform:none!important;width:100%!important;max-width:none!
 #scWard #wSk::-webkit-scrollbar-thumb,#scWard #wCo::-webkit-scrollbar-thumb,#scWard #wSw::-webkit-scrollbar-thumb,#scWard #wKn::-webkit-scrollbar-thumb{background:#f0bd4f}
 #scWard .shop,#scWard .wcol{background:none!important;box-shadow:none!important}
 #scWard .wbox{background:radial-gradient(closest-side,rgba(233,238,255,.55),rgba(233,238,255,0))}
+
+button:not(.ab),.item,.chip,.cell,.wplus{transition:filter .07s,scale .07s}
+button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active,.cell:active,.wplus:active{filter:brightness(.82) saturate(1.1)!important;scale:.965}
 </style>
 
 <div id="startupLoader" role="status" aria-label="Iga Ninja yükleniyor">
@@ -1273,7 +1276,7 @@ body #scWard .card{transform:none!important;width:100%!important;max-width:none!
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.18" data-en="Prototype v4.18">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.19" data-en="Prototype v4.19">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -2001,7 +2004,28 @@ body #scWard .card{transform:none!important;width:100%!important;max-width:none!
                     draw(it.cvs, it.id, performance.now() / 1000 + it.ph, it.noSh);
                 }
             }
-        }, { rootMargin: "120px" }) : null;
+        }, { rootMargin: "400px" }) : null;
+        let pre = false;
+        const preDraw = () => {
+            let n = 0;
+            for (const it of list) {
+                if (!it.drawn && it.cvs.isConnected) {
+                    it.drawn = true;
+                    draw(it.cvs, it.id, performance.now() / 1000 + it.ph, it.noSh);
+                    if (++n >= 3)
+                        break;
+                }
+            }
+            pre = n > 0;
+            if (pre)
+                requestAnimationFrame(preDraw);
+        };
+        const kickPre = () => {
+            if (!pre) {
+                pre = true;
+                requestAnimationFrame(() => requestAnimationFrame(preDraw));
+            }
+        };
         const loop = ts => {
             const sh = document.getElementById("scShop"), wd = document.getElementById("scWard");
             if ((!sh || sh.hidden) && (!wd || wd.hidden)) {
@@ -2045,6 +2069,8 @@ body #scWard .card{transform:none!important;width:100%!important;max-width:none!
                     it.drawn = true;
                     draw(cvs, id, ph, noSh);
                 }
+                else
+                    kickPre();
                 if (!run) {
                     run = true;
                     requestAnimationFrame(loop);
@@ -15001,6 +15027,21 @@ body #scWard .card{transform:none!important;width:100%!important;max-width:none!
             save.creator = previousCreator;
         }
     };
+    addEventListener("touchstart", () => { }, { passive: true });
+    addEventListener("pointerdown", e => {
+        const el = e.target.closest && e.target.closest("button:not(.ab),.item");
+        if (!el)
+            return;
+        el.classList.add("tapd");
+        const off = () => {
+            removeEventListener("pointerup", up, true);
+            removeEventListener("pointercancel", off, true);
+            el.classList.remove("tapd");
+        };
+        const up = () => setTimeout(off, 110);
+        addEventListener("pointerup", up, true);
+        addEventListener("pointercancel", off, true);
+    }, true);
     window.gameIdle = () => state === "intro" || (state === "menu" && !document.querySelector(".screen:not([hidden]):not(#scMenu)"));
     window.androidBack = function () {
         try {

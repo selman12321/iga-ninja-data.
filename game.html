@@ -797,7 +797,12 @@ body.portrait #scMenu #playBtn{--h:calc(var(--u)*11)}
 #scCtrl .ctrlpick .btn.sel{border-color:#f7cf5c;box-shadow:0 0 0 max(3px,.7vh) #fbe7a6,0 0 24px 6px rgba(247,196,64,.55),inset 0 2px 0 rgba(255,255,255,.14),inset 0 -10px 18px rgba(0,0,0,.18)}
 #scCtrl .ctrlpick .btn.sel::after{content:"";position:absolute;top:calc(max(3px,.8vh) * -2.2);right:calc(max(3px,.8vh) * -1.4);width:clamp(26px,9vh,44px);height:clamp(26px,9vh,44px);background:var(--i-checkg) center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
 #scCtrl #ctrlSub{--secic:var(--i-gamepad)}
-#scCtrl #langSec{display:flex;flex-direction:column;gap:clamp(4px,1.5vh,12px)}
+#scCtrl #langSec,#scCtrl #fpsSec{display:flex;flex-direction:column;gap:clamp(4px,1.5vh,12px)}
+#scCtrl #fpsSec[hidden],#scCtrl #updSec[hidden]{display:none}
+#scCtrl #updSec{display:flex;justify-content:center}
+#scCtrl #updBtn{border-radius:999px;padding:10px 26px;font:800 clamp(14px,4.4vh,20px)/1.1 var(--toon);color:#3a2418;background:linear-gradient(180deg,#ffdc62,#f5b928);border:max(3px,.7vh) solid #4a2a18;box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 3px 0 rgba(120,70,10,.4)}
+#scCtrl #fpsSec .sec{--secic:var(--i-gamepad)}
+#scCtrl #fpsSec .btn::before{display:none}
 #scCtrl #langSec .sec{--secic:var(--i-globe)}
 #scCtrl .langpick{padding-top:0;padding-bottom:0}
 #scCtrl .langpick .btn{flex-direction:row;justify-content:flex-start;gap:.7em;min-height:clamp(36px,12vh,58px);padding:0 clamp(12px,2.6vw,24px)!important;border:max(3px,.7vh) solid #4a2a18;border-radius:999px;background:linear-gradient(180deg,#fcefe2,#efd9c4);color:#2a1608;font:700 clamp(15px,5.4vh,28px)/1 var(--toon);text-shadow:none;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 3px 0 rgba(70,40,20,.28)}
@@ -1278,7 +1283,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.27" data-en="Prototype v4.27">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.29" data-en="Prototype v4.29">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -1337,10 +1342,12 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
       <div class="hd"><i class="hi"></i><div class="h2" id="ctrlTitle">Nasıl oynamak istersin?</div></div>
       <div class="sec ln" id="ctrlSub" hidden data-tr="Kontrolcü" data-en="Controller">Kontrolcü</div>
       <div class="ctrlpick">
-        <button class="btn" id="ctrlSwipe" data-tr="Kaydır" data-en="Swipe">Kaydır<small data-tr="Yukarı kaydır: zıpla. Aşağı kaydır: eğil. Ekranın sağına dokun: saldır." data-en="Swipe up: jump. Swipe down: duck. Tap the right side of the screen: attack.">Yukarı kaydır: zıpla. Aşağı kaydır: eğil. Ekranın sağına dokun: saldır.</small></button>
-        <button class="btn" id="ctrlBtn" data-tr="Düğmeler" data-en="Buttons">Düğmeler<small data-tr="Yukarı kaydır: zıpla. Aşağı kaydır: kay. Ekranın sağına dokun: saldır. Ekranda Bıçak ve Kanca düğmeleri." data-en="Swipe up: jump. Swipe down: slide. Tap the right side of the screen: attack. On-screen Knife and Hook buttons.">Yukarı kaydır: zıpla. Aşağı kaydır: kay. Ekranın sağına dokun: saldır. Ekranda Bıçak ve Kanca düğmeleri.</small></button>
+        <button class="btn" id="ctrlSwipe" data-tr="Kaydır" data-en="Swipe">Kaydır<small data-tr="Ekranın solunda yukarı kaydır: zıpla. Solunda aşağı kaydır: eğil. Ekranın sağına dokun: saldır." data-en="Swipe up on the left side: jump. Swipe down on the left side: duck. Tap the right side of the screen: attack.">Ekranın solunda yukarı kaydır: zıpla. Solunda aşağı kaydır: eğil. Ekranın sağına dokun: saldır.</small></button>
+        <button class="btn" id="ctrlBtn" data-tr="Düğmeler" data-en="Buttons">Düğmeler<small data-tr="Ekranın solunda yukarı kaydır: zıpla. Solunda aşağı kaydır: kay. Ekranın sağına dokun: saldır. Ekranda Bıçak ve Kanca düğmeleri." data-en="Swipe up on the left side: jump. Swipe down on the left side: slide. Tap the right side of the screen: attack. On-screen Knife and Hook buttons.">Ekranın solunda yukarı kaydır: zıpla. Solunda aşağı kaydır: kay. Ekranın sağına dokun: saldır. Ekranda Bıçak ve Kanca düğmeleri.</small></button>
       </div>
       <div id="sndSec" hidden><div class="sec ln" data-tr="Ses ve Müzik" data-en="Sound &amp; Music">Ses ve Müzik</div><div class="ctrlpick langpick sndpick"><div class="vol" id="musBox"><button class="btn sel" id="musicBtn" data-tr="Müzik" data-en="Music">Müzik</button><input type="range" id="musRange" min="0" max="100" step="5" value="100"></div><div class="vol" id="sfxBox"><button class="btn sel" id="sfxBtn" data-tr="Ses" data-en="Sound">Ses</button><input type="range" id="sfxRange" min="0" max="100" step="5" value="100"></div></div></div>
+      <div id="updSec" hidden><button class="btn" id="updBtn"></button></div>
+      <div id="fpsSec" hidden><div class="sec ln" data-tr="Kare Sayacı" data-en="Frame Counter">Kare Sayacı</div><div class="ctrlpick langpick"><button class="btn" id="fpsOff" data-tr="Kapalı" data-en="Off">Kapalı</button><button class="btn" id="fpsOn" data-tr="Açık" data-en="On">Açık</button></div></div>
       <div id="langSec" hidden><div class="sec ln" data-tr="Dil" data-en="Language">Dil</div><div class="ctrlpick langpick"><button class="btn sel" id="langTr">Türkçe</button><button class="btn" id="langEn">English</button></div></div>
     </div>
   </section>
@@ -6247,7 +6254,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     }, { capture: true, passive: true });
     addEventListener("pointerdown", e => {
         if (state !== "play" || !G || G.dead || swipe ||
-            (e.pointerType !== "touch" && e.pointerType !== "pen"))
+            (e.pointerType !== "touch" && e.pointerType !== "pen") || e.clientX >= innerWidth / 2)
             return;
         const target = e.target;
         if (target.closest && target.closest("#pauseBtn, #movePad, #devHud, .screen, #layoutBar"))
@@ -6401,7 +6408,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     holdBtn($("abKnife"), throwKnife);
     let ctrlFrom = "menu", ctrlThenPlay = false;
     const ctrlName = () => save.ctrl === "btn" ? TRX("D\u00FC\u011Fmeler", "Buttons") : TRX("Kayd\u0131r", "Swipe");
-    function openCtrl(from, thenPlay, settings) { ctrlFrom = from; ctrlThenPlay = thenPlay; $("ctrlBack").style.display = thenPlay ? "none" : ""; $("ctrlTitle").textContent = settings ? TRX("Ayarlar", "Settings") : TRX("Nas\u0131l oynamak istersin?", "How do you want to play?"); $("ctrlSub").hidden = !settings; $("langSec").hidden = !settings; $("sndSec").hidden = !settings; if (settings) refreshSound(); $("scCtrl").classList.toggle("settings", !!settings); refreshCtrlSel(); show("ctrl"); }
+    function openCtrl(from, thenPlay, settings) { ctrlFrom = from; ctrlThenPlay = thenPlay; $("ctrlBack").style.display = thenPlay ? "none" : ""; $("ctrlTitle").textContent = settings ? TRX("Ayarlar", "Settings") : TRX("Nas\u0131l oynamak istersin?", "How do you want to play?"); $("ctrlSub").hidden = !settings; $("langSec").hidden = !settings; $("fpsSec").hidden = !settings; refreshFpsSel(); updInSet = !!settings; checkUpd(); $("sndSec").hidden = !settings; if (settings) refreshSound(); $("scCtrl").classList.toggle("settings", !!settings); refreshCtrlSel(); show("ctrl"); }
     function refreshCtrlSel() { $("ctrlSwipe").classList.toggle("sel", save.ctrl !== "btn" && !!save.ctrl); $("ctrlBtn").classList.toggle("sel", save.ctrl === "btn"); }
     const BUTTON_SIZE_FIELDS = [
         ["pauseBtn", TRX("Duraklat", "Pause")],
@@ -6453,6 +6460,26 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     }
     $("ctrlSwipe").onclick = () => pickCtrl("swipe");
     $("ctrlBtn").onclick = () => pickCtrl("btn");
+    const CUR_V = (() => { const m = /v(\d+)\.(\d+)/.exec($("verLbl").dataset.tr || ""); return m ? +m[1] * 100 + +m[2] : 0; })();
+    const UPD_FILE = "file:///data/user/0/com.golgeninja.game/files/game/index.html";
+    let updV = 0, updInSet = false;
+    function refreshUpd() {
+        const on = updV > CUR_V && updInSet;
+        $("updSec").hidden = !on;
+        if (on)
+            $("updBtn").textContent = TRX("Yeni s\u00FCr\u00FCm\u00FC y\u00FCkle", "Install new version") + " (v" + Math.floor(updV / 100) + "." + String(updV % 100).padStart(2, "0") + ")";
+    }
+    function checkUpd() {
+        refreshUpd();
+        if (location.protocol !== "file:")
+            return;
+        fetch("https://raw.githubusercontent.com/selman12321/iga-ninja-data./main/version.json?t=" + Date.now(), { cache: "no-store" })
+            .then(r => r.ok ? r.json() : null).then(j => { if (j && j.v > CUR_V) { updV = j.v; refreshUpd(); } }).catch(() => { });
+    }
+    $("updBtn").onclick = () => { location.href = UPD_FILE; };
+    function refreshFpsSel() { $("fpsOn").classList.toggle("sel", !!save.fps); $("fpsOff").classList.toggle("sel", !save.fps); }
+    $("fpsOn").onclick = () => { save.fps = true; persist(); refreshFpsSel(); };
+    $("fpsOff").onclick = () => { save.fps = false; persist(); refreshFpsSel(); };
     $("langTr").onclick = () => setLang("tr");
     $("langEn").onclick = () => setLang("en");
     $("ctrlBack").onclick = () => { if (!ctrlThenPlay)
@@ -14931,9 +14958,11 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 return;
             }
             {
-                const fh = $("fpsHud"), on = !!save.creator && state === "play";
-                if (fh.hidden === on)
+                const fh = $("fpsHud"), on = !!save.fps && state === "play";
+                if (fh.hidden === on) {
                     fh.hidden = !on;
+                    fh.style.top = save.creator ? "84px" : "62px";
+                }
                 if (on) {
                     const d = now - FPS.ml;
                     FPS.ml = now;

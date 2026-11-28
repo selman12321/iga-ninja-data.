@@ -999,7 +999,8 @@ body.portrait #hud #pauseBtn{left:206px}
 #scZone .cell .ci-coin{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg stroke='%237a4a08' stroke-width='1.3'%3E%3Cellipse cx='14' cy='24' rx='10' ry='4.2' fill='%23e3a21f'/%3E%3Cellipse cx='14' cy='21' rx='10' ry='4.2' fill='%23f5bd35'/%3E%3Cellipse cx='14' cy='17.6' rx='10' ry='4.2' fill='%23e3a21f'/%3E%3Cellipse cx='14' cy='14.6' rx='10' ry='4.2' fill='%23ffd257'/%3E%3Cellipse cx='21' cy='12' rx='8.4' ry='3.6' fill='%23ffd257'/%3E%3C/g%3E%3Cpath d='M8 13.4c2 .8 6 .9 8.6-.2' fill='none' stroke='%23fff2b0' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E")}#scZone .cell .ci-skull{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%23d8323c' stroke='%235a0a12' stroke-width='1.2'/%3E%3Cpath d='M12 5.2c-3.8 0-6 2.6-6 5.6 0 1.8.8 3 2 3.7v2.3h8v-2.3c1.2-.7 2-1.9 2-3.7 0-3-2.2-5.6-6-5.6z' fill='%23fff' stroke='%232a0608' stroke-width='1'/%3E%3Ccircle cx='9.6' cy='11' r='1.6' fill='%232a0608'/%3E%3Ccircle cx='14.4' cy='11' r='1.6' fill='%232a0608'/%3E%3Cpath d='M10.4 16.8v1.6M12 16.8v1.6M13.6 16.8v1.6' stroke='%232a0608' stroke-width='.9'/%3E%3C/svg%3E")}#scZone .cell .ci-clock{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='10' y='1.4' width='4' height='2.6' rx='.8' fill='%23ffc21f' stroke='%236a4206' stroke-width='.9'/%3E%3Cpath d='M17.6 5.4l1.6-1.6' stroke='%23ffc21f' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='13.4' r='8.2' fill='%23ffc21f' stroke='%236a4206' stroke-width='1.3'/%3E%3Ccircle cx='12' cy='13.4' r='6.2' fill='%231b2350'/%3E%3Cpath d='M12 9v4.6l3 1.6' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E")}
 @media (max-height:560px){
 #scPause .card,#scZone .card{padding:18px 22px 20px;gap:9px}
-#scPause .card{padding-top:44px}
+#scPause .card{padding-top:46px}
+.pmed{width:74px;height:74px;top:-40px;margin-left:-37px;border-width:4px}
 #scPause .h2,#scZone .h2{font-size:40px}
 #scPause .pause-stars{padding:12px 16px;font-size:19px;border-radius:28px}
 #scPause .pause-stars>strong{font-size:22px;margin-bottom:4px}
@@ -1272,7 +1273,7 @@ body #scWard .card{transform:none!important;width:100%!important;max-width:none!
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.17" data-en="Prototype v4.17">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.18" data-en="Prototype v4.18">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -1989,6 +1990,18 @@ body #scWard .card{transform:none!important;width:100%!important;max-width:none!
         };
         const list = [];
         let run = false, last = 0;
+        const io = "IntersectionObserver" in window ? new IntersectionObserver(es => {
+            for (const e of es) {
+                const it = list.find(x => x.cvs === e.target);
+                if (!it)
+                    continue;
+                it.vis = e.isIntersecting;
+                if (it.vis && !it.drawn) {
+                    it.drawn = true;
+                    draw(it.cvs, it.id, performance.now() / 1000 + it.ph, it.noSh);
+                }
+            }
+        }, { rootMargin: "120px" }) : null;
         const loop = ts => {
             const sh = document.getElementById("scShop"), wd = document.getElementById("scWard");
             if ((!sh || sh.hidden) && (!wd || wd.hidden)) {
@@ -1999,20 +2012,39 @@ body #scWard .card{transform:none!important;width:100%!important;max-width:none!
                 last = ts;
                 for (let i = list.length - 1; i >= 0; i--) {
                     const it = list[i];
-                    if (it.cvs.isConnected)
-                        draw(it.cvs, it.id, ts / 1000 + it.ph, it.noSh);
-                    else if (it.noSh)
+                    if (!it.cvs.isConnected) {
+                        if (io)
+                            io.unobserve(it.cvs);
                         list.splice(i, 1);
+                    }
+                    else if (it.vis)
+                        draw(it.cvs, it.id, ts / 1000 + it.ph, it.noSh);
                 }
             }
             requestAnimationFrame(loop);
         };
         return {
-            reset() { list.length = 0; },
+            reset() { if (io) list.forEach(it => io.unobserve(it.cvs)); list.length = 0; },
             still(cvs, id) { return draw(cvs, id, 0.5, true); },
             add(cvs, id, ph, noSh) {
-                draw(cvs, id, ph, noSh);
-                list.push({ cvs, id, ph, noSh });
+                let it = list.find(x => x.cvs === cvs);
+                if (it) {
+                    if (it.id !== id || it.noSh !== noSh)
+                        it.drawn = false;
+                    Object.assign(it, { id, ph, noSh });
+                }
+                else {
+                    it = { cvs, id, ph, noSh, vis: !io, drawn: false };
+                    list.push(it);
+                    if (io) {
+                        io.unobserve(cvs);
+                        io.observe(cvs);
+                    }
+                }
+                if (!io || it.vis) {
+                    it.drawn = true;
+                    draw(cvs, id, ph, noSh);
+                }
                 if (!run) {
                     run = true;
                     requestAnimationFrame(loop);
@@ -2639,7 +2671,7 @@ body #scWard .card{transform:none!important;width:100%!important;max-width:none!
         const cw = Math.floor(W * scale), ch = Math.floor(H * scale);
         stage.style.width = cw + "px";
         stage.style.height = ch + "px";
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, touch ? 1.5 : 2);
         cv.width = Math.round(cw * dpr);
         cv.height = Math.round(ch * dpr);
         ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);

@@ -1289,7 +1289,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.30" data-en="Prototype v4.30">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.31" data-en="Prototype v4.31">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -2690,7 +2690,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     }
     let scale = 1;
     const curDprCap = touch => (save.gq && save.gq !== "auto") ? +save.gq : touch ? QDPR[Math.min(QDPR.length - 1, save.q2 | 0)] : 2;
-    const QDPR = [2, 1.75, 1.5], FPS = { rl: 0, rs: [], div: 1, k: 0, n: 0, sum: 0, slow: 0, bad: 0, m0: 0, ml: 0, mc: 0, mw: 0 };
+    const QDPR = [2, 1.75, 1.5], FPS = { rl: 0, rs: [], div: 1, k: 0, n: 0, sum: 0, slow: 0, bad: 0, m0: 0, ml: 0, mc: 0, mw: 0, js0: 0, jt: 0, jn: 0, jm: 0 };
     function resize() {
         const app = $("app");
         const portrait = innerHeight > innerWidth, touch = matchMedia("(pointer:coarse)").matches;
@@ -11365,6 +11365,19 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         drawRoofCap(p, sx, ex);
     }
     const BLD_LIVE = new Set([5, 6, 11]), BLD_PX = 16, BLD_TOP = 120;
+    function bldWarm(p) {
+        if (BLD_LIVE.has(p.style || 0))
+            return;
+        const oc = ctx;
+        try {
+            bldCached(p, -1e5);
+        }
+        finally {
+            ctx = oc;
+        }
+        if (p._bc)
+            ctx.drawImage(p._bc.c, 0, 0, 1, 1, -50, -50, 1, 1);
+    }
     function bldCached(p, sx) {
         if (BLD_LIVE.has(p.style || 0))
             return false;
@@ -13333,6 +13346,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         }
         bgLayer(S, 0, cam * 0.1);
         bgLayer(S, 1, cam * 0.3);
+        let warmed = false;
         drawStructs(S, cam);
         for (const p of S.plats) {
             if (p.street) {
@@ -13343,6 +13357,10 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             if (sx > W + 10 || ex < -10) {
                 if (ex < -300)
                     p._bc = null;
+                else if (sx > W + 10 && sx < W + 1100 && !p._bc && !warmed) {
+                    warmed = true;
+                    bldWarm(p);
+                }
                 continue;
             }
             if (!bldCached(p, sx))
@@ -15026,6 +15044,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 requestAnimationFrame(frame);
                 return;
             }
+            FPS.js0 = performance.now();
             {
                 const fh = $("fpsHud"), on = !!save.fps && state === "play";
                 if (fh.hidden === on) {
@@ -15041,7 +15060,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                     }
                     if (now - FPS.m0 >= 1000) {
                         const fps = Math.round(FPS.mc * 1000 / (now - FPS.m0));
-                        fh.textContent = fps + " FPS \u00B7 " + TRX("en yava\u015F kare ", "slowest frame ") + Math.round(FPS.mw) + " ms \u00B7 " + TRX("netlik ", "sharpness ") + (Math.min(window.devicePixelRatio || 1, curDprCap(document.body.classList.contains("touch")))).toFixed(2) + "x";
+                        fh.textContent = fps + " FPS \u00B7 " + TRX("en yava\u015F kare ", "slowest frame ") + Math.round(FPS.mw) + " ms \u00B7 " + TRX("netlik ", "sharpness ") + (Math.min(window.devicePixelRatio || 1, curDprCap(document.body.classList.contains("touch")))).toFixed(2) + "x \u00B7 JS " + (FPS.jn ? (FPS.jt / FPS.jn).toFixed(1) : "0") + "/" + Math.round(FPS.jm) + " ms";
+                        FPS.jt = FPS.jn = FPS.jm = 0;
                         FPS.m0 = now;
                         FPS.mc = 0;
                         FPS.mw = 0;
@@ -15138,8 +15158,14 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             P.y = GROUND - P.h;
             render(MENU);
         }
-        if (!background)
+        if (!background) {
+            const jd = performance.now() - FPS.js0;
+            FPS.jt += jd;
+            FPS.jn++;
+            if (jd > FPS.jm)
+                FPS.jm = jd;
             requestAnimationFrame(frame);
+        }
     }
     applyLang();
     resize();

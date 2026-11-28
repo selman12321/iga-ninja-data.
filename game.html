@@ -462,6 +462,7 @@ body.portrait #banner{top:42%}
 #creatorTag{position:absolute;left:50%;top:50px;transform:translateX(-50%);font:700 11px/1.15 var(--toon);letter-spacing:.06em;color:#fff4d6;background:rgba(122,40,160,.75);padding:3px 10px;border-radius:999px;white-space:nowrap}
 body.portrait #creatorTag{top:64px}
 #devBtn,#devHud{position:absolute;left:max(12px, env(safe-area-inset-left, 0px));top:10px;z-index:6;font:700 15px/1.15 var(--toon);letter-spacing:.05em;color:#fff;background:#9a5bc4;border:3px solid #3d1050;border-radius:999px;padding:8px 16px;cursor:pointer;box-shadow:0 4px 0 #3d1050,0 0 0 3px rgba(255,255,255,.35)}
+#fpsHud{position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:6;pointer-events:none;font:700 13px/1 var(--toon);color:#fff;background:rgba(154,91,196,.92);border:2px solid #3d1050;border-radius:999px;padding:5px 12px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #devBtn.on,#devHud.on{background:#c04ef0;box-shadow:0 4px 0 #3d1050,0 0 16px 4px rgba(200,90,255,.7)}
 #devHud{left:auto;top:auto;right:10px;bottom:10px;font-size:11px;padding:5px 9px;border-width:2px;box-shadow:0 3px 0 #3d1050;opacity:.9}
 body.portrait #devHud{font-size:9px;padding:3px 6px;right:6px;bottom:6px}
@@ -1197,7 +1198,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     <div id="bossBar" hidden><b id="bossName">BOSS</b><div class="bb"><i id="bossFill"></i></div><div id="bossHearts" class="boss-hearts" aria-label="Ninjanın canı: 4/4">♥♥♥♥</div></div>
     <div id="newData"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 7 Q9 4 16 8 Q23 4 29 7 L29 26 Q23 23 16 27 Q9 23 3 26 Z" fill="#f3e2b8" stroke="#1a120a" stroke-width="2" stroke-linejoin="round"/><path d="M16 8 L16 27" stroke="#1a120a" stroke-width="2"/><path d="M6 11 Q10 9.5 13 11 M6 15 Q10 13.5 13 15 M19 11 Q22 9.5 26 11 M19 15 Q22 13.5 26 15" stroke="#9a6a35" stroke-width="1.4" fill="none"/></svg><div><b data-tr="YENİ GANİMET" data-en="NEW LOOT">YENİ GANİMET</b><small id="ndName"></small></div></div>
     <div id="banner"><b id="bnT"></b><span id="bnS"></span></div>
-    <button id="devHud" hidden>GELİŞTİRİCİ: KAPALI</button>
+    <button id="devHud" hidden>GELİŞTİRİCİ: KAPALI</button><div id="fpsHud" hidden></div>
 
     <div id="layoutBar" data-tr="Düğmeleri sürükleyip istediğin yere koy" data-en="Drag the buttons to where you want them">Düğmeleri sürükleyip istediğin yere koy<small data-tr="Kontrolcü, durdur, saldır ve bıçak düğmeleri" data-en="Controller, pause, attack and knife buttons">Kontrolcü, durdur, saldır ve bıçak düğmeleri</small><div><button id="layReset" data-tr="Sıfırla" data-en="Reset">Sıfırla</button><button id="layCancel" data-tr="Vazgeç" data-en="Cancel">Vazgeç</button><button class="pri" id="laySave" data-tr="Kaydet" data-en="Save">Kaydet</button></div></div>
     <div id="movePad" aria-label="Hareket kontrolcüsü"><span class="joy-hints" aria-hidden="true"><i class="joy-left"></i><i class="joy-right"></i></span><div id="movePadKnob"></div></div>
@@ -1277,7 +1278,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.25" data-en="Prototype v4.25">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.26" data-en="Prototype v4.26">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -2674,7 +2675,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         return out;
     }
     let scale = 1;
-    const QDPR = [2, 1.75, 1.5], FPS = { rl: 0, rs: [], div: 1, k: 0, n: 0, sum: 0, slow: 0, bad: 0 };
+    const QDPR = [2, 1.75, 1.5], FPS = { rl: 0, rs: [], div: 1, k: 0, n: 0, sum: 0, slow: 0, bad: 0, m0: 0, ml: 0, mc: 0, mw: 0 };
     function resize() {
         const app = $("app");
         const portrait = innerHeight > innerWidth, touch = matchMedia("(pointer:coarse)").matches;
@@ -14928,6 +14929,28 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             if (FPS.div > 1 && (++FPS.k % FPS.div) !== 0) {
                 requestAnimationFrame(frame);
                 return;
+            }
+            {
+                const fh = $("fpsHud"), on = !!save.creator && state === "play";
+                if (fh.hidden === on)
+                    fh.hidden = !on;
+                if (on) {
+                    const d = now - FPS.ml;
+                    FPS.ml = now;
+                    if (d > 0 && d < 1000) {
+                        FPS.mc++;
+                        FPS.mw = Math.max(FPS.mw, d);
+                    }
+                    if (now - FPS.m0 >= 1000) {
+                        const fps = Math.round(FPS.mc * 1000 / (now - FPS.m0));
+                        fh.textContent = fps + " FPS \u00B7 " + TRX("en yava\u015F kare ", "slowest frame ") + Math.round(FPS.mw) + " ms \u00B7 " + TRX("netlik ", "sharpness ") + (Math.min(window.devicePixelRatio || 1, QDPR[Math.min(QDPR.length - 1, save.q2 | 0)])).toFixed(2) + "x";
+                        FPS.m0 = now;
+                        FPS.mc = 0;
+                        FPS.mw = 0;
+                    }
+                }
+                else
+                    FPS.m0 = FPS.ml = now;
             }
             if (state === "play" && G && !G.dead && document.body.classList.contains("touch")) {
                 const d = now - last;

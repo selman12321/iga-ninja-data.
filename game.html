@@ -1277,7 +1277,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.23" data-en="Prototype v4.23">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.24" data-en="Prototype v4.24">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -2674,7 +2674,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         return out;
     }
     let scale = 1;
-    const QDPR = [1.5, 1.25, 1], FPS = { lr: -1e9, n: 0, sum: 0, slow: 0, bad: 0 };
+    const QDPR = [1.5, 1.25, 1], FPS = { rl: 0, rs: [], div: 1, k: 0, n: 0, sum: 0, slow: 0, bad: 0 };
     function resize() {
         const app = $("app");
         const portrait = innerHeight > innerWidth, touch = matchMedia("(pointer:coarse)").matches;
@@ -14914,11 +14914,21 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             return;
         }
         if (!background) {
-            if (now - FPS.lr < 15.5 && now >= FPS.lr) {
+            const raw = now - FPS.rl;
+            FPS.rl = now;
+            if (raw > 2 && raw < 40) {
+                FPS.rs.push(raw);
+                if (FPS.rs.length > 40)
+                    FPS.rs.shift();
+                if (FPS.rs.length >= 20) {
+                    const m = FPS.rs.slice().sort((a, b) => a - b)[FPS.rs.length >> 1];
+                    FPS.div = m < 9.6 ? 2 : 1;
+                }
+            }
+            if (FPS.div > 1 && (++FPS.k % FPS.div) !== 0) {
                 requestAnimationFrame(frame);
                 return;
             }
-            FPS.lr = now;
             if (state === "play" && G && !G.dead && document.body.classList.contains("touch")) {
                 const d = now - last;
                 if (d > 0 && d < 250) {

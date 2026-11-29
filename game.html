@@ -1290,7 +1290,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.44" data-en="Prototype v4.44">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.45" data-en="Prototype v4.45">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -3211,12 +3211,12 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         return sp + "/" + t.n;
     }
     function zoneStars(z) {
-        const st = zst(z), t = zoneTask(z), pv = zoneStatAfterDeath(st);
+        const st = zst(z), t = zoneTask(z);
         t.label = taskText(z);
-        const a = st.cS ? Math.min(1, pv.cG / st.cS) : 1;
-        const b = st.eS ? Math.min(1, pv.eK / st.eS) : 1;
-        const full = G.genZone > z || !!st.finished, goals = zoneStarGoals(z).map(g => starGoalStatus(g, STAR_FIN.has(g.k) ? st : pv, a, b, full));
-        let bonus = t.k === "none" ? false : t.k === "noRoof" ? (!!st.finished && !st.roofed) : t.k === "typeSet" ? typeMethodMatch(pv) >= t.n : t.k === "novase" ? (!!st.finished && !st.vaseBroken) : t.k === "flight" ? (st.flightBest || 0) >= t.n : t.k === "fast" ? (!!st.finished && st.finishTime <= t.n) : st.sp >= t.n;
+        const a = st.cS ? Math.min(1, st.cG / st.cS) : 1;
+        const b = st.eS ? Math.min(1, st.eK / st.eS) : 1;
+        const full = G.genZone > z || !!st.finished, goals = zoneStarGoals(z).map(g => starGoalStatus(g, st, a, b, full));
+        let bonus = t.k === "none" ? false : t.k === "noRoof" ? (!!st.finished && !st.roofed) : t.k === "typeSet" ? typeMethodMatch(st) >= t.n : t.k === "novase" ? (!!st.finished && !st.vaseBroken) : t.k === "flight" ? (st.flightBest || 0) >= t.n : t.k === "fast" ? (!!st.finished && st.finishTime <= t.n) : st.sp >= t.n;
         const camp = !G.mode && G.fromBossCk === z;
         if (camp) {
             const raw = zoneStarGoals(z);
@@ -3228,27 +3228,6 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         goals.forEach((g, i) => { if (!g.ok && (prior >> i & 1)) { g.ok = true; g.progress = TRX("\u00D6nceden kazan\u0131ld\u0131", "Previously earned"); } });
         const s4 = bonus && goals.every(g => g.ok);
         return { s1: goals[0].ok, s2: goals[1].ok, s3: goals[2].ok, s4, goals, bonus, a, b, sp: st.sp, swordK: st.swordK || 0, t };
-    }
-    const STAR_FIN = new Set(["noSwing", "knifeOnly", "noJump", "oneMethod", "noDeath", "noKill", "clean", "noSword", "noKnife", "airNoKnife", "parryNoSword", "cleanParry", "cleanPair", "fast", "fastPair"]);
-    const ZS_DIFF = ["swordK", "knifeK", "slideK", "stompK", "parries", "cG", "eK"];
-    function zoneStatAfterDeath(st) {
-        const bs = st.base;
-        if (!bs)
-            return st;
-        const v = Object.assign({}, st), tm = {};
-        for (const k of ZS_DIFF)
-            v[k] = Math.max(0, (st[k] || 0) - (bs[k] || 0));
-        for (const k in st.tmK || {})
-            tm[k] = Math.max(0, st.tmK[k] - ((bs.tmK || {})[k] || 0));
-        v.tmK = tm;
-        return v;
-    }
-    function wipeZoneGoals(z) {
-        const st = zst(z), bs = { tmK: Object.assign({}, st.tmK || {}) };
-        for (const k of ZS_DIFF)
-            bs[k] = st[k] || 0;
-        st.base = bs;
-        Object.assign(st, { sp: 0, ch: 0, scG: 0, glideStompK: 0, glideKnifeK: 0, airSwordK: 0, bestSlideRun: 0, slideRun: 0, seqI: 0, bestCombo: 0, runCombo: 0, flightBest: 0, gateGlide: false, orderedChains: {}, koK: {} });
     }
     const STAR_BOSSCK_OK = new Set(["pair", "scrolls", "glideStomp", "typeMethod", "ordered", "airSword", "tripleMethods", "noWeaponKill", "slideRun", "seq", "glideKnife", "starKill", "knockout", "gateGlide", "bossSword", "parry", "combo", "parryAir", "parryKnife", "comboAir"]);
     function starBits(z) {
@@ -4340,8 +4319,6 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             }
         }
         G.dead = true;
-        if (!G.mode)
-            wipeZoneGoals(G.zone);
         G.reason = reason;
         G.shake = 10;
         stat("death");

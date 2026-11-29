@@ -1290,7 +1290,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.41" data-en="Prototype v4.41">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.42" data-en="Prototype v4.42">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -3216,9 +3216,38 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const a = st.cS ? Math.min(1, st.cG / st.cS) : 1;
         const b = st.eS ? Math.min(1, st.eK / st.eS) : 1;
         const full = G.genZone > z || !!st.finished, goals = zoneStarGoals(z).map(g => starGoalStatus(g, st, a, b, full));
-        const bonus = t.k === "none" ? false : t.k === "noRoof" ? (!!st.finished && !st.roofed) : t.k === "typeSet" ? typeMethodMatch(st) >= t.n : t.k === "novase" ? (!!st.finished && !st.vaseBroken) : t.k === "flight" ? (st.flightBest || 0) >= t.n : t.k === "fast" ? (!!st.finished && st.finishTime <= t.n) : st.sp >= t.n;
-        const s4 = bonus && (goals.every(g => g.ok) || (!G.mode && ((save.stars || {})[z] || 0) >= 3));
-        return { s1: goals[0].ok || s4, s2: goals[1].ok || s4, s3: goals[2].ok || s4, s4, goals, bonus, a, b, sp: st.sp, swordK: st.swordK || 0, t };
+        let bonus = t.k === "none" ? false : t.k === "noRoof" ? (!!st.finished && !st.roofed) : t.k === "typeSet" ? typeMethodMatch(st) >= t.n : t.k === "novase" ? (!!st.finished && !st.vaseBroken) : t.k === "flight" ? (st.flightBest || 0) >= t.n : t.k === "fast" ? (!!st.finished && st.finishTime <= t.n) : st.sp >= t.n;
+        const camp = !G.mode && G.fromBossCk === z;
+        if (camp) {
+            const raw = zoneStarGoals(z);
+            goals.forEach((g, i) => { if (g.ok && !STAR_BOSSCK_OK.has(raw[i].k)) { g.ok = false; g.progress = "\u2014"; } });
+            if (["noRoof", "novase", "fast"].includes(t.k))
+                bonus = false;
+        }
+        const prior = G.mode ? 0 : starBits(z);
+        goals.forEach((g, i) => { if (!g.ok && (prior >> i & 1)) { g.ok = true; g.progress = TRX("\u00D6nceden kazan\u0131ld\u0131", "Previously earned"); } });
+        const s4 = bonus && goals.every(g => g.ok);
+        return { s1: goals[0].ok, s2: goals[1].ok, s3: goals[2].ok, s4, goals, bonus, a, b, sp: st.sp, swordK: st.swordK || 0, t };
+    }
+    const STAR_BOSSCK_OK = new Set(["pair", "scrolls", "glideStomp", "typeMethod", "ordered", "airSword", "tripleMethods", "noWeaponKill", "slideRun", "seq", "glideKnife", "starKill", "knockout", "gateGlide", "bossSword", "parry", "combo", "parryAir", "parryKnife", "comboAir"]);
+    function starBits(z) {
+        const m = (save.starG || {})[z];
+        if (m != null)
+            return m;
+        const k = (save.stars || {})[z] || 0;
+        return k >= 4 ? 15 : (1 << Math.min(3, k)) - 1;
+    }
+    function saveZoneStars(z, r) {
+        const bits = (r.s1 ? 1 : 0) | (r.s2 ? 2 : 0) | (r.s3 ? 4 : 0) | (r.s4 ? 8 : 0), all = bits | starBits(z);
+        let n = 0;
+        for (let i = 0; i < 4; i++)
+            n += all >> i & 1;
+        save.starG = save.starG || {};
+        save.stars = save.stars || {};
+        save.starG[z] = all;
+        if (n > (save.stars[z] || 0))
+            save.stars[z] = n;
+        return n;
     }
     const ENEMY_GAP = 110, ENEMY_WINDOW = 460, ENEMY_WINDOW_MAX = 3, ENEMY_PERSONAL = 46;
     function separateEnemies() {
@@ -5214,12 +5243,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 G.bossHearts = 4;
                 G.ladder = { t: 0, L: a.lvl };
                 if (!G.mode) {
-                    if (G.fromBossCk !== G.zone) {
-                        const r = zoneStars(G.zone), n = (r.s1 ? 1 : 0) + (r.s2 ? 1 : 0) + (r.s3 ? 1 : 0) + (r.s4 ? 1 : 0);
-                        save.stars = save.stars || {};
-                        if (n > (save.stars[G.zone] || 0))
-                            save.stars[G.zone] = n;
-                    }
+                    saveZoneStars(G.zone, zoneStars(G.zone));
                     save.check = { zone: G.zone, x: a.x0 - 700, y: a.y, t: G.t, boss: true };
                     persist();
                 }
@@ -7162,36 +7186,9 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         $("zTime").textContent = fmtT(G.t - G.zT0);
         {
             const r = zoneStars(prev);
-            if (G.fromBossCk === prev) {
-                const k = (save.stars || {})[prev] || 0;
-                r.s1 = k >= 1;
-                r.s2 = k >= 2;
-                r.s3 = k >= 3;
-                r.s4 = k >= 4;
-                r.goals.forEach((goal, i) => {
-                    goal.ok = k >= i + 1;
-                    if (goal.ok)
-                        goal.progress = TRX("\u00D6nceden kazan\u0131ld\u0131", "Previously earned");
-                });
-            }
             const n = (r.s1 ? 1 : 0) + (r.s2 ? 1 : 0) + (r.s3 ? 1 : 0) + (r.s4 ? 1 : 0);
-            const previousBest = !G.mode ? ((save.stars || {})[prev] || 0) : 0;
-            if (previousBest > n) {
-                r.s1 = previousBest >= 1;
-                r.s2 = previousBest >= 2;
-                r.s3 = previousBest >= 3;
-                r.s4 = previousBest >= 4;
-                if (r.goals)
-                    r.goals.forEach((goal, i) => {
-                        if (i < previousBest) {
-                            goal.ok = true;
-                            goal.progress = TRX("\u00D6nceden kazan\u0131ld\u0131", "Previously earned");
-                        }
-                    });
-            }
-            save.stars = save.stars || {};
-            if (!G.mode && n > (save.stars[prev] || 0)) {
-                save.stars[prev] = n;
+            if (!G.mode) {
+                saveZoneStars(prev, r);
                 persist();
             }
             if (!G.mode) {

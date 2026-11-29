@@ -1290,7 +1290,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.45" data-en="Prototype v4.45">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.46" data-en="Prototype v4.46">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -5243,6 +5243,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 G.bossHearts = 4;
                 G.ladder = { t: 0, L: a.lvl };
                 if (!G.mode) {
+                    saveZoneStars(G.zone, zoneStars(G.zone));
                     save.check = { zone: G.zone, x: a.x0 - 700, y: a.y, t: G.t, boss: true };
                     persist();
                 }

@@ -1290,7 +1290,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.39" data-en="Prototype v4.39">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.40" data-en="Prototype v4.40">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -3957,6 +3957,19 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             for (let i = c0; i < G.coins.length; i++)
                 G.coins[i].f = 1;
     }
+    const ARCH_AIM = [1.0, 1.25], ARCH_PIV = [64, 108];
+    function archerAim(e) {
+        const P = G.player, g = 225, sf = sizeFactor("enemy"), k = ESPR.k * sf, a = clamp(e.aim || 0, -0.8, 1.0);
+        const px = e.x + e.w / 2 - (ARCH_PIV[0] - 70.3) * k, py = e.y - (170.7 - ARCH_PIV[1]) * k;
+        const ox = (e.x + 4) - px, oy = (e.y - 30) - py, ca = Math.cos(a), sa = Math.sin(a);
+        const sx = px + ox * ca - oy * sa, sy = py + ox * sa + oy * ca;
+        const AS = 360, pcx = P.x + P.w / 2, pvx = e.pvx || 0;
+        let t = (sx - pcx) / Math.max(AS * 0.4, AS + pvx);
+        let tx = Math.min(sx - 20, pcx + pvx * t);
+        t = Math.max(0.12, (sx - tx) / AS);
+        const ty = P.y + P.h * 0.45 + (P.ground ? 0 : clamp((e.pvy || 0) * t, -60, 60));
+        return { sx, sy, g, vx: (tx - sx) / t, vy: (ty - sy - 0.5 * g * t * t) / t };
+    }
     const EDEF = { sword: { w: 24, h: 40, v: [45, 85], msg: TRX("Kitsune seni yakalad\u0131!", "The Kitsune caught you!") }, spear: { w: 24, h: 40, v: [30, 50], msg: TRX("Yamyam seni durdurdu!", "The Cannibal stopped you!") }, archer: { w: 24, h: 40, v: [0, 0], msg: TRX("Keskin Ni\u015Fanc\u0131ya \u00E7arpt\u0131n!", "You ran into the Sharpshooter!") }, captain: { w: 24, h: 42, v: [0, 0], msg: TRX("Kurnaz Ya\u011Fmac\u0131 seni bi\u00E7ti!", "The Cunning Raider cut you down!") }, brute: { w: 32, h: 52, v: [20, 30], msg: TRX("E\u015Fkiyan\u0131n baltas\u0131!", "The Bandit's axe!") }, assassin: { w: 22, h: 38, v: [0, 0], msg: TRX("Pusucu seni yakalad\u0131!", "The Ambusher caught you!") }, javelin: { w: 24, h: 42, v: [25, 40], msg: TRX("M\u0131zrak\u00E7\u0131 seni durdurdu!", "The Spearman stopped you!") } };
     function addAnimal(type, x, y, min, max) { G.animals.push({ type, x, y, min, max, alive: true, vx: (layoutRandom() < 0.5 ? -1 : 1) * ({ chicken: 28, cat: 22, goat: 14 }[type]), ph: layoutRandom() * 6, t: layoutRandom() * 3 }); }
     function killAnimal(a) {
@@ -5480,22 +5493,29 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 e.lpy = P.y;
                 if (e.pend > 0) {
                     e.pend -= dt;
+                    const sol = archerAim(e), tg = clamp(Math.atan2(-sol.vy, -sol.vx), -ARCH_AIM[0], ARCH_AIM[1]);
+                    const u = clamp((1 - e.pend / e.pendT) / 0.85, 0, 1);
+                    e.aim = (e.aim0 || 0) + (tg - (e.aim0 || 0)) * u * u * (3 - 2 * u);
                     if (e.pend <= 0) {
-                        const g = 225, sx = e.x + 4, sy = e.y - 30;
-                        const AS = 360, pcx = P.x + P.w / 2, pvx = e.pvx || 0;
-                        let t = (sx - pcx) / Math.max(AS * 0.4, AS + pvx);
-                        let tx = Math.min(sx - 20, pcx + pvx * t);
-                        t = Math.max(0.12, (sx - tx) / AS);
-                        const ty = P.y + P.h * 0.45 + (P.ground ? 0 : clamp((e.pvy || 0) * t, -60, 60));
-                        G.arrows.push({ x: sx, y: sy, vx: (tx - sx) / t, vy: (ty - sy - 0.5 * g * t * t) / t, g, life: 0 });
+                        e.aim = tg;
+                        e.aimR = tg;
+                        G.arrows.push({ x: sol.sx, y: sol.sy, vx: sol.vx, vy: sol.vy, g: sol.g, life: 0 });
                         e.cd = 0.45;
+                        e.draw = 0.35;
                         beep(500, 0.08, "triangle", 0.03, -200);
                     }
                     break;
                 }
+                if (e.draw > 0)
+                    e.aim = (e.aimR || 0) * Math.min(1, e.draw / 0.15);
+                else if (e.aim)
+                    e.aim = Math.abs(e.aim) < 0.01 ? 0 : e.aim * Math.exp(-dt * 12);
                 if (!G.dead && !blind && e.cd <= 0 && d > 24 && d < 600 && face < 0) {
-                    e.pend = 0.3;
-                    e.draw = 0.65;
+                    const sol = archerAim(e), tg = Math.abs(clamp(Math.atan2(-sol.vy, -sol.vx), -ARCH_AIM[0], ARCH_AIM[1]));
+                    e.pendT = 0.3 + 0.45 * Math.min(1, tg / 0.9);
+                    e.pend = e.pendT;
+                    e.draw = e.pendT + 0.35;
+                    e.aim0 = e.aim || 0;
                     addText(e.x + e.w / 2, e.y - e.h - 12, "!", "#ff5a3c");
                 }
                 break;
@@ -9201,8 +9221,10 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                     return ["a", esprSeg(1 - e.draw / 1.1, [[0, 0], [0.5, 9.4], [0.52, 10], [1, 19]])];
                 break;
             case "archer":
+                if (e.pend > 0)
+                    return ["a", esprSeg(1 - e.pend / (e.pendT || 0.3), [[0, 0], [1, 10]])];
                 if (e.draw > 0)
-                    return ["a", esprSeg(1 - e.draw / 0.65, [[0, 0], [0.46, 10], [0.5, 12], [1, 19]])];
+                    return ["a", esprSeg(1 - e.draw / 0.35, [[0, 11], [0.08, 12], [1, 19]])];
                 break;
             case "captain":
                 if (e.wind > 0)
@@ -9237,8 +9259,24 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const f = esprFrame(e), im = ESPR.img[e.type + f[0]], q = D[f[0]];
         if (!im.complete || !im.naturalWidth)
             return false;
-        const i = Math.min(f[1], q[3] - 1), k = ESPR.k * (D.s || 1);
-        ctx.drawImage(im, (i % q[2]) * q[0], Math.floor(i / q[2]) * q[1], q[0], q[1], -q[4] * k, -q[5] * k, q[0] * k, q[1] * k);
+        const i = Math.min(f[1], q[3] - 1), k = ESPR.k * (D.s || 1), fx = (i % q[2]) * q[0], fy = Math.floor(i / q[2]) * q[1];
+        if (e.type === "archer" && e.alive && !e.ko && Math.abs(e.aim || 0) > 0.005) {
+            const C = ARCH_PIV[1], px = (ARCH_PIV[0] - q[4]) * k, py = (ARCH_PIV[1] - q[5]) * k;
+            const seg = (x0, y0, x1, y1) => ctx.drawImage(im, fx + x0, fy + y0, x1 - x0, y1 - y0, (x0 - q[4]) * k, (y0 - q[5]) * k, (x1 - x0) * k, (y1 - y0) * k);
+            seg(0, C - 10, 58, 130);
+            seg(58, C - 2, 92, 130);
+            seg(0, 130, 114, q[1]);
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate(-clamp(e.aim, -0.8, 1.0));
+            ctx.translate(-px, -py);
+            seg(0, 0, q[0], C);
+            seg(92, C, q[0], 130);
+            seg(114, 130, q[0], q[1]);
+            ctx.restore();
+            return true;
+        }
+        ctx.drawImage(im, fx, fy, q[0], q[1], -q[4] * k, -q[5] * k, q[0] * k, q[1] * k);
         return true;
     }
     function drawEnemy(e, sx) {

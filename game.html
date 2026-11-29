@@ -1289,7 +1289,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.32" data-en="Prototype v4.32">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.33" data-en="Prototype v4.33">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -7164,7 +7164,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 const zk = G.kills - G.zK0;
                 G.runZones = (G.runZones || 0) + 1;
                 statMax("bestRunZones", G.runZones);
-                G.runStars = (G.runStars || 0) + n;
+                G.runStars = (G.runStars || 0) + Math.min(3, n);
                 statMax("bestRunStars", G.runStars);
                 statMax("bestZoneCoins", G.coinsGot - G.zC0);
                 if (G.lives >= 3)
@@ -12183,7 +12183,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     function totStars() {
         let t = 0;
         for (const k in (save.stars || {}))
-            t += save.stars[k];
+            t += Math.min(3, save.stars[k] || 0);
         return t;
     }
     function mapReq(z) { const m = Math.floor((z - 1) / ZPM); return m <= 0 ? 0 : Math.ceil(m * ZPM * 3 * 0.7); }

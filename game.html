@@ -1289,7 +1289,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.33" data-en="Prototype v4.33">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.34" data-en="Prototype v4.34">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -4188,6 +4188,21 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             const safeAhead = Math.max(playerX + 310, G.cam + W + 45);
             if (x >= playerX - 70 && x < safeAhead)
                 return;
+        }
+        if (type === "archer" && G.enemies) {
+            let p1 = null, p2 = null;
+            for (const e of G.enemies) {
+                if (!e.alive || e.x >= x)
+                    continue;
+                if (!p1 || e.x > p1.x) {
+                    p2 = p1;
+                    p1 = e;
+                }
+                else if (!p2 || e.x > p2.x)
+                    p2 = e;
+            }
+            if (p1 && p2 && p1.type === "archer" && p2.type === "archer")
+                type = "sword";
         }
         const d = EDEF[type];
         if (type === "captain" && x < min + 150 && min + 150 < max - 40)

@@ -1289,7 +1289,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.34" data-en="Prototype v4.34">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.35" data-en="Prototype v4.35">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -3216,7 +3216,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const b = st.eS ? Math.min(1, st.eK / st.eS) : 1;
         const full = G.genZone > z || !!st.finished, goals = zoneStarGoals(z).map(g => starGoalStatus(g, st, a, b, full));
         const bonus = t.k === "none" ? false : t.k === "noRoof" ? (!!st.finished && !st.roofed) : t.k === "typeSet" ? typeMethodMatch(st) >= t.n : t.k === "novase" ? (!!st.finished && !st.vaseBroken) : t.k === "flight" ? (st.flightBest || 0) >= t.n : t.k === "fast" ? (!!st.finished && st.finishTime <= t.n) : st.sp >= t.n;
-        return { s1: goals[0].ok, s2: goals[1].ok, s3: goals[2].ok, s4: bonus && goals.every(g => g.ok), goals, bonus, a, b, sp: st.sp, swordK: st.swordK || 0, t };
+        const s4 = bonus && (goals.every(g => g.ok) || (!G.mode && ((save.stars || {})[z] || 0) >= 3));
+        return { s1: goals[0].ok || s4, s2: goals[1].ok || s4, s3: goals[2].ok || s4, s4, goals, bonus, a, b, sp: st.sp, swordK: st.swordK || 0, t };
     }
     const ENEMY_GAP = 110, ENEMY_WINDOW = 460, ENEMY_WINDOW_MAX = 3, ENEMY_PERSONAL = 46;
     function separateEnemies() {
@@ -7179,7 +7180,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 const zk = G.kills - G.zK0;
                 G.runZones = (G.runZones || 0) + 1;
                 statMax("bestRunZones", G.runZones);
-                G.runStars = (G.runStars || 0) + Math.min(3, n);
+                G.runStars = (G.runStars || 0) + n;
                 statMax("bestRunStars", G.runStars);
                 statMax("bestZoneCoins", G.coinsGot - G.zC0);
                 if (G.lives >= 3)
@@ -12198,7 +12199,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     function totStars() {
         let t = 0;
         for (const k in (save.stars || {}))
-            t += Math.min(3, save.stars[k] || 0);
+            t += save.stars[k];
         return t;
     }
     function mapReq(z) { const m = Math.floor((z - 1) / ZPM); return m <= 0 ? 0 : Math.ceil(m * ZPM * 3 * 0.7); }

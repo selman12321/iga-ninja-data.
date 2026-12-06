@@ -1290,7 +1290,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.53" data-en="Prototype v4.53">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.54" data-en="Prototype v4.54">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -5762,7 +5762,6 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         if (how === "knife") {
             burst(G, e.x + e.w / 2, e.y - e.h / 2, "#ffffff", 6, 140);
             beep(1800, 0.06, "square", 0.04);
-            addText(e.x + e.w / 2, e.y - e.h - 8, TRX("SADECE KAYARAK", "SLIDE ONLY"), "#ffffff");
             return;
         }
         die(TRX("Sadece kayarak yenebilirsin", "Only sliding works here"), false, true, "enemy");

@@ -1290,7 +1290,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.47" data-en="Prototype v4.47">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.48" data-en="Prototype v4.48">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -3534,11 +3534,19 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             placeCactus(z, p0, e0);
             placeTrees(z, p0);
             const st = zst(z);
+            const gcap = !G.mode && ZONE_GOLD_CAP[z];
+            if (gcap) {
+                const quota = Math.min(gcap, Math.ceil(gcap * clamp((lastEnd() - G.genStart) / ZL, 0, 1)));
+                let n = st.cS;
+                const kept = G.coins.slice(c0).filter(c => c.z != null || c.f || (n < quota ? (n++, true) : false));
+                G.coins.length = c0;
+                G.coins.push(...kept);
+            }
             for (let i = c0; i < G.coins.length; i++) {
                 const c = G.coins[i];
                 if (c.z == null) {
                     c.z = z;
-                    if (!c.f && !c.tr) {
+                    if (!c.f && (!c.tr || gcap)) {
                         st.cS++;
                         c.cnt = true;
                     }
@@ -3583,6 +3591,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         if (fresh.length)
             G.animals = G.animals.filter(a => !fresh.includes(a));
     }
+    const ZONE_GOLD_CAP = { 10: 50 };
     function placeCoins(c0) {
         for (let i = c0; i < G.coins.length; i++) {
             const c = G.coins[i];
@@ -15223,7 +15232,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const dt = (state === "intro" && (INTRO.paused || INTRO.scrub || !window.__startupComplete)) ? 0 :
             background ? BG_STEP : Math.max(0, Math.min(0.033, (now - last) / 1000));
         last = now;
-        T += dt;
+        if (!(G && (state === "pause" || state === "cont" || state === "over" || state === "zone" || state === "freeze" || (state === "play" && G.dead))))
+            T += dt;
         if (autoDemo.enabled)
             autoDemoTick(dt);
         if (state === "intro")

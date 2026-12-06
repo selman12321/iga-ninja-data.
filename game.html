@@ -1290,7 +1290,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.56" data-en="Prototype v4.56">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.57" data-en="Prototype v4.57">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -2178,7 +2178,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         BOSS_NAMES_ACH.forEach((b, i) => one("gboss" + i, TRX(b + " Düştü", b + " Defeated"), TRX(b + " adlı bossu yen", "Defeat the boss " + b), () => ((save.st && save.st["bossL" + (i + 1)]) || 0) > 0));
         genAch("gsk", TRX("Atkı Koleksiyoncusu", "Scarf Collector"), [3, 8, 18], n => TRX(n + " farklı atkı rengine sahip ol", "Own " + n + " different scarf colors"), () => (save.owned || []).length);
         genAch("gj", TRX("Yay Bacak", "Springy Legs"), [100, 1000, 10000], n => TRX(n + " kez zıpla", "Jump " + n + " times"), ST("jump"));
-        genAch("gdj", TRX("Çift Kanat", "Double Wings"), [50, 500, 5000], n => TRX(n + " kez çift zıpla", "Double jump " + n + " times"), ST("djump"));
+        genAch("gdj", TRX("Ters Taklacı", "Backflipper"), [50, 500, 5000], n => TRX(n + " kez ters takla at", "Do " + n + " backflips"), ST("bflip"));
         genAch("gsl", TRX("Kaygan Zemin", "Slippery Ground"), [50, 500, 5000], n => TRX(n + " kez kay", "Slide " + n + " times"), ST("slide"));
         genAch("gth", TRX("Bıçak Fırlatıcı", "Knife Thrower"), [25, 250, 2500], n => TRX(n + " bıçak fırlat", "Throw " + n + " knives"), ST("throw"));
         genAch("glp", TRX("Büyük Atlayış", "The Big Leap"), [1, 10, 50], n => TRX(n + " kez büyük atlayışı geç", "Clear the big leap " + n + " times"), ST("leap"));
@@ -2204,7 +2204,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         for (const h in BD)
             genAch("gbd" + h, TRX("Boss Sınavı " + BD[h][2], BD[h][3] + " Boss Trial"), [3, 25, 100], n => TRX("Bosslara " + BD[h][0] + " " + n + " kez vur", "Hit bosses " + n + " times " + BD[h][1]), ST("bd_" + h));
         genAch("gair", TRX("Uçan Gölge", "Flying Shadow"), [2, 4, 6], n => TRX("Havada kesintisiz " + n + " saniye kal", "Stay airborne without interruption for " + n + " seconds"), ST("bestAir"));
-        genAch("grdj", TRX("Çift Kanat Şöleni", "Double Wing Frenzy"), [10, 30, 60], n => TRX("Tek oyunda " + n + " kez çift zıpla", "Double jump " + n + " times in a single game"), RS("djump"));
+        genAch("grdj", TRX("Takla Şöleni", "Flip Frenzy"), [10, 30, 60], n => TRX("Tek oyunda " + n + " kez ters takla at", "Do " + n + " backflips in a single game"), RS("bflip"));
         genAch("gcont", TRX("İnatçı", "Stubborn"), [5, 25, 100], n => TRX(n + " kez devam et", "Use a continue " + n + " times"), ST("cont"));
         genAch("gmag", TRX("Mıknatıs Avcısı", "Magnet Hunter"), [3, 25, 100], n => TRX(n + " mıknatıs topla", "Collect " + n + " magnets"), ST("ev_magnet"));
         genAch("gchm", TRX("Baca Kedisi", "Chimney Cat"), [5, 50, 300], n => TRX(n + " kez bir bacanın üstüne çık", "Climb on top of a chimney " + n + " times"), ST("chimTop"));
@@ -2230,7 +2230,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         genAch("gbblk", TRX("Boss Sabrı", "Boss Parrier"), [5, 50, 200], n => TRX("Boss " + n + " kez saldırını bloklasın", "Block a boss attack " + n + " times"), ST("bossBlock"));
         genAch("gnth", TRX("Bıçaksız Yol", "Knifeless Road"), [500, 1000, 2000], n => TRX("Tek oyunda hiç bıçak atmadan " + n + " m koş", "Run " + n + " m in a single game without ever throwing a knife"), ST("bestNoThrow"));
         genAch("gnsl", TRX("Kaymayan", "No Slipping"), [500, 1000, 2000], n => TRX("Tek oyunda hiç kaymadan " + n + " m koş", "Run " + n + " m in a single game without ever sliding"), ST("bestNoSlide"));
-        genAch("gndj", TRX("Tek Kanat", "Single Wing"), [500, 1000, 2000], n => TRX("Tek oyunda hiç çift zıplamadan " + n + " m koş", "Run " + n + " m in a single game without ever double jumping"), ST("bestNoDj"));
+        genAch("gndj", TRX("Düz Koşu", "Straight Run"), [500, 1000, 2000], n => TRX("Tek oyunda hiç ters takla atmadan " + n + " m koş", "Run " + n + " m in a single game without a single backflip"), ST("bestNoDj"));
         genAch("gnbk", TRX("Hep İleri", "Always Forward"), [500, 1000, 2000], n => TRX("Tek oyunda hiç geri gitmeden " + n + " m koş", "Run " + n + " m in a single game without ever moving backward"), ST("bestNoBack"));
         genAch("gnps", TRX("Ara Vermeden", "Without a Break"), [500, 1000, 2000], n => TRX("Tek oyunda hiç durdurmadan " + n + " m koş", "Run " + n + " m in a single game without ever pausing"), ST("bestNoPause"));
         genAch("gnco", TRX("Altına Dokunma", "Don't Touch the Gold"), [300, 600, 1000], n => TRX("Tek oyunda hiç altın almadan " + n + " m koş", "Run " + n + " m in a single game without collecting any gold"), ST("bestNoCoin"));
@@ -3783,8 +3783,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         }
         const diff = Math.min(1, Math.max(0, (last.x - G.genStart) / 12000));
         const hasGap = !save.creator && layoutRandom() < 0.7 && G.genZone !== 8;
-        const gap = hasGap ? rand(55, 105) : 0;
-        let y = clamp(last.y + pick([-40, -25, 0, 0, 20, 40, 60]), 205, 305);
+        const gap = hasGap ? rand(50, 85) : 0;
+        let y = clamp(last.y + pick([-25, -20, 0, 0, 20, 40, 60]), 205, 305);
         if (!hasGap && y < last.y)
             y = last.y + pick([0, 20, 40]);
         y = clamp(y, 205, 305);
@@ -4019,9 +4019,9 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 cx += rand(190, 260);
             }
             else if (r < pSp + pEn) {
-                const t = pickType(false);
+                const t = pickType(false), ne0 = G.enemies.length;
                 addEnemy(cx, p.y, segMin, segMax, t);
-                if (SIGNED[t] && cx - 150 > segMin) {
+                if (SIGNED[t] && cx - 150 > segMin && G.enemies.length > ne0) {
                     G.signs.push({ x: cx - 150, y: p.y });
                     G.enemies[G.enemies.length - 1].signed = true;
                 }
@@ -6254,18 +6254,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 zst(G.zone).jumps++;
             playFx("jump");
         }
-        else if (P.jumps >= 2) {
+        else {
             G.jumpBufferUntil = G.t + 0.18;
-        }
-        else if (P.jumps < 2) {
-            stat("djump");
-            if (!G.mode)
-                zst(G.zone).doubles++;
-            P.vy = -DEV.jump * (470 / 600);
-            P.jumps = 2;
-            P.spin = 0.42;
-            playFx("djump");
-            burst(G, P.x + P.w / 2, P.y + P.h, "#a79fcf", 6, 90);
         }
     }
     function slide() {
@@ -6456,14 +6446,16 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         if (!swipe || e.pointerId !== swipe.id)
             return;
         const dy = e.clientY - swipe.y, dx = e.clientX - swipe.x;
-        if (!swipe.fromButton && !swipe.flipped && dx < -34 && -dx > Math.abs(dy) * 1.4) {
-            swipe.flipped = true;
-            swipe.x = e.clientX;
-            swipe.y = e.clientY;
-            backFlip();
-            return;
-        }
         if (dy < -26 && (!swipe.lastJumpY || swipe.y - e.clientY >= 26)) {
+            if (!swipe.fromButton && dx < -12 && -dx >= -dy * 0.45) {
+                swipe.y = e.clientY;
+                swipe.x = e.clientX;
+                swipe.done = false;
+                swipe.lastJumpY = e.clientY;
+                touchHold = true;
+                backFlip();
+                return;
+            }
             swipe.y = e.clientY;
             swipe.x = e.clientX;
             swipe.done = false;
@@ -7469,7 +7461,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             statMax("bestNoThrow", d);
         if (!r.slide)
             statMax("bestNoSlide", d);
-        if (!r.djump)
+        if (!r.bflip)
             statMax("bestNoDj", d);
         if (!r.glide)
             statMax("bestNoGlide", d);

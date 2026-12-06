@@ -1290,7 +1290,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.48" data-en="Prototype v4.48">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.49" data-en="Prototype v4.49">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -5389,6 +5389,16 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             e.x = e.max;
             e.vx = -Math.abs(e.vx);
         }
+    }
+    function idleWalk(dt) {
+        for (const e of G.enemies)
+            if (e.alive && !e.ko && !e.fall && Math.abs(e.vx) > 1 && e.state !== "enter" && e.state !== "lurk" && e.state !== "ready" && e.state !== "aim" && !(e.dash > 0) && !(e.wind > 0) && esprFrame(e)[0] === "w")
+            {
+                const P = G.player, d = (e.x + e.w / 2) - (P.x + P.w / 2);
+                if (Math.abs(d) < 160 && Math.sign(e.vx) === -Math.sign(d))
+                    e.vx = -e.vx;
+                walkE(e, dt);
+            }
     }
     const BRUTE_SWING = 0.85, ASSASSIN_RUN = 240, ASSASSIN_RANGE = 420, ASSASSIN_DAGGER = 430, ASSASSIN_COOLDOWN = 1.4;
     function swordFxApply(e, face) {
@@ -15232,8 +15242,9 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const dt = (state === "intro" && (INTRO.paused || INTRO.scrub || !window.__startupComplete)) ? 0 :
             background ? BG_STEP : Math.max(0, Math.min(0.033, (now - last) / 1000));
         last = now;
-        if (!(G && (state === "pause" || state === "cont" || state === "over" || state === "zone" || state === "freeze" || (state === "play" && G.dead))))
-            T += dt;
+        T += dt;
+        if (G && dt > 0 && (state === "pause" || state === "cont" || state === "over" || state === "zone" || (state === "play" && G.dead)))
+            idleWalk(dt);
         if (autoDemo.enabled)
             autoDemoTick(dt);
         if (state === "intro")

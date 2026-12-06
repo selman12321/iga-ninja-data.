@@ -1290,7 +1290,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.57" data-en="Prototype v4.57">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.58" data-en="Prototype v4.58">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -2829,6 +2829,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             return { k: "slideOnly", n: 1, custom: 1 };
         if (z === 11)
             return { k: "none", n: 1, custom: 1 };
+        if (z === 12)
+            return { k: "camoCap", n: 3, custom: 1 };
         const i = (z - 1) % TASKS.length, lap = Math.floor((z - 1) / TASKS.length);
         const t = Object.assign({}, TASKS[i]);
         const base = t.n + lap;
@@ -2848,6 +2850,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             return TRX("B\u00F6l\u00FCm\u00FC " + t.n + " saniyeden k\u0131sa s\u00FCrede bitir", "Finish the zone in under " + t.n + " seconds");
         if (t.k === "typeSet")
             return TRX("4 farkl\u0131 d\u00FC\u015Fman tipini 4 farkl\u0131 y\u00F6ntemle yen", "Defeat 4 different enemy types using 4 different methods");
+        if (t.k === "camoCap")
+            return TRX("A\u011Fac\u0131n alt\u0131nda kamufle olarak " + t.n + " Kurnaz Ya\u011Fmac\u0131 \u00F6ld\u00FCr", "Take down " + t.n + " Cunning Raiders while camouflaged under a tree");
         if (t.k === "slideOnly")
             return TRX("D\u00FC\u015Fmanlara sadece kayarak zarar verebilirsin", "You can only damage enemies by sliding");
         if (t.k === "noRoof")
@@ -2888,6 +2892,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     function zoneStarGoals(z) {
         if (z === 1)
             return [{ k: "coins", n: 65 }, { k: "typeMethod", t: "sword", m: "slide", n: 3 }, { k: "ordered", n: 0, a: "sword", b: "stomp" }];
+        if (z === 12)
+            return [{ k: "arrowDodge", n: 3 }, { k: "kickN", n: 2 }, { k: "stompKickOnly", n: 0 }];
         if (z === 11)
             return [{ k: "noHouse", n: 0 }, { k: "katanaOnly", n: 0 }, { k: "gateFlip", n: 0 }];
         if (z === 10)
@@ -2938,6 +2944,9 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             case "glideKnife": return TRX("Para\u015F\u00FCtle s\u00FCz\u00FClürken b\u0131\u00E7ak kullanarak " + g.n + " ya\u011Fmac\u0131 \u00F6ld\u00FCr", "Kill " + g.n + " raiders with the knife while gliding on the parachute");
             case "noSwing": return TRX("K\u0131l\u0131\u00E7 kullanmadan b\u00F6l\u00FCm\u00FC tamamla", "Finish the zone without sword kills or deflecting arrows");
             case "knifeOnly": return TRX("Yoldaki ek b\u0131\u00E7aklar\u0131 toplay\u0131p sadece onlar\u0131 kullanarak b\u00FCt\u00FCn ya\u011Fmac\u0131lar\u0131 \u00F6ld\u00FCr", "Collect the spare knives on the road and use only them to defeat every raider");
+            case "arrowDodge": return TRX(g.n + " Keskin Ni\u015Fanc\u0131 okundan z\u0131playarak, oku k\u0131rmadan ka\u00E7", "Dodge " + g.n + " Sharpshooter arrows by jumping, without breaking them");
+            case "kickN": return TRX("Tekme kullanarak " + g.n + " d\u00FC\u015Fman\u0131 etkisiz h\u00E2le getir", "Take down " + g.n + " enemies with a kick");
+            case "stompKickOnly": return TRX("Ya\u011Fmac\u0131lar\u0131 sadece \u00FCzerlerine atlayarak veya tekmeyle etkisiz h\u00E2le getir", "Take down raiders only by stomping or kicking");
             case "noHouse": return TRX("Hi\u00E7bir eve girmeden b\u00F6lgeyi tamamla", "Finish the zone without entering any house");
             case "katanaOnly": return TRX("D\u00FC\u015Fmanlar\u0131 sadece katana k\u0131l\u0131c\u0131n\u0131 kullanarak \u00F6ld\u00FCr", "Defeat enemies using only the katana");
             case "gateFlip": return TRX("B\u00F6lge kap\u0131s\u0131na ters takla atarak gir", "Enter the zone gate doing a backflip");
@@ -3057,6 +3066,24 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 const need = st.eSB || 0, other = (st.swordK || 0) + (st.slideK || 0) + (st.stompK || 0);
                 ok = finished && need > 0 && (st.knifeK || 0) >= need && !other;
                 progress = ok ? DONE : (other ? FAIL : (st.knifeK || 0) + "/" + need);
+                break;
+            }
+            case "arrowDodge": {
+                const c = st.arrowDodge || 0;
+                ok = c >= g.n;
+                progress = Math.min(c, g.n) + "/" + g.n;
+                break;
+            }
+            case "kickN": {
+                const c = st.kickK || 0;
+                ok = c >= g.n;
+                progress = Math.min(c, g.n) + "/" + g.n;
+                break;
+            }
+            case "stompKickOnly": {
+                const bad = (st.swordK || 0) + (st.knifeK || 0) + (st.slideK || 0) + Object.values(st.koK || {}).reduce((a, b) => a + b, 0) > 0;
+                ok = finished && !bad && (st.stompK || 0) + (st.kickK || 0) > 0;
+                progress = bad ? FAIL : ok ? DONE : finished ? SHORT : GATE;
                 break;
             }
             case "noHouse":
@@ -3252,6 +3279,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         return !!((st.swordK || 0) + (st.knifeK || 0) + (st.stompK || 0) + Object.values(st.koK || {}).reduce((a, b) => a + b, 0));
     }
     function customBonusText(t, st, done, sp) {
+        if (t.k === "camoCap")
+            return done ? TRX("Tamamland\u0131", "Completed") : Math.min(st.camoCap || 0, t.n) + "/" + t.n;
         if (t.k === "slideOnly")
             return done ? TRX("Tamamland\u0131", "Completed") : slideOnlyFail(st) ? TRX("Ba\u015Far\u0131s\u0131z", "Failed") : TRX("Kap\u0131da kontrol", "Checked at zone end");
         if (t.k === "typeSet")
@@ -3270,7 +3299,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const a = st.cS ? Math.min(1, st.cG / st.cS) : 1;
         const b = st.eS ? Math.min(1, st.eK / st.eS) : 1;
         const full = G.genZone > z || !!st.finished, goals = zoneStarGoals(z).map(g => starGoalStatus(g, st, a, b, full));
-        let bonus = t.k === "none" ? false : t.k === "slideOnly" ? (!!st.finished && !slideOnlyFail(st) && (st.slideK || 0) > 0) : t.k === "noRoof" ? (!!st.finished && !st.roofed) : t.k === "typeSet" ? typeMethodMatch(st) >= t.n : t.k === "novase" ? (!!st.finished && !st.vaseBroken) : t.k === "flight" ? (st.flightBest || 0) >= t.n : t.k === "fast" ? (!!st.finished && st.finishTime <= t.n) : st.sp >= t.n;
+        let bonus = t.k === "none" ? false : t.k === "camoCap" ? (st.camoCap || 0) >= t.n : t.k === "slideOnly" ? (!!st.finished && !slideOnlyFail(st) && (st.slideK || 0) > 0) : t.k === "noRoof" ? (!!st.finished && !st.roofed) : t.k === "typeSet" ? typeMethodMatch(st) >= t.n : t.k === "novase" ? (!!st.finished && !st.vaseBroken) : t.k === "flight" ? (st.flightBest || 0) >= t.n : t.k === "fast" ? (!!st.finished && st.finishTime <= t.n) : st.sp >= t.n;
         const camp = !G.mode && G.fromBossCk === z;
         if (camp) {
             const raw = zoneStarGoals(z);
@@ -3283,7 +3312,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const s4 = bonus && goals.every(g => g.ok);
         return { s1: goals[0].ok, s2: goals[1].ok, s3: goals[2].ok, s4, goals, bonus, a, b, sp: st.sp, swordK: st.swordK || 0, t };
     }
-    const STAR_BOSSCK_OK = new Set(["gateFlip", "pair", "scrolls", "glideStomp", "typeMethod", "ordered", "airSword", "tripleMethods", "noWeaponKill", "slideRun", "seq", "glideKnife", "starKill", "knockout", "gateGlide", "bossSword", "parry", "combo", "parryAir", "parryKnife", "comboAir"]);
+    const STAR_BOSSCK_OK = new Set(["arrowDodge", "kickN", "gateFlip", "pair", "scrolls", "glideStomp", "typeMethod", "ordered", "airSword", "tripleMethods", "noWeaponKill", "slideRun", "seq", "glideKnife", "starKill", "knockout", "gateGlide", "bossSword", "parry", "combo", "parryAir", "parryKnife", "comboAir"]);
     function starBits(z) {
         const m = (save.starG || {})[z];
         if (m != null)
@@ -3530,7 +3559,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         if (G.mode)
             return;
         const goals = zoneStarGoals(z);
-        if (!goals.some(g => g.k === "parry" || g.k === "parryAir" || g.k === "parryKnife" || g.k === "parryNoSword" || g.k === "cleanParry"))
+        if (!goals.some(g => g.k === "arrowDodge" || g.k === "parry" || g.k === "parryAir" || g.k === "parryKnife" || g.k === "parryNoSword" || g.k === "cleanParry"))
             return;
         const st = zst(z);
         if ((st.parryArcherCount || 0) >= 2)
@@ -4703,8 +4732,20 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         P.anim += dt * (Math.abs(vx) / 260);
         if (P.spin > 0)
             P.spin = Math.max(0, P.spin - dt);
+        if (P.kick > 0) {
+            P.kick = P.ground ? 0 : Math.max(0, P.kick - dt);
+            if (P.kickTgt && (P.kick <= KICK_T - 0.07 || P.kick === 0))
+                kickHit();
+        }
         if (P.bflip > 0)
-            P.bflip = (P.ground && P.bflip < BFLIP - 0.12) || P.spin > 0 || P.gliding || P.grab || P.rope || P.hkMode ? 0 : Math.max(0, P.bflip - dt);
+            P.bflip = (P.ground && P.bflip < (P.bflipT || BFLIP) - 0.12) || P.spin > 0 || P.gliding || P.grab || P.rope || P.hkMode ? 0 : Math.max(0, P.bflip - dt);
+        if (P.flipLand > 0)
+            P.flipLand = Math.max(0, P.flipLand - dt);
+        if (P.flipAir && P.ground && !(P.bflip > (P.bflipT || BFLIP) - 0.12)) {
+            P.flipAir = false;
+            if (!P.grab && !P.rope && !P.hkMode)
+                P.flipLand = 0.16;
+        }
         if (P.roll > 0)
             P.roll = Math.max(0, P.roll - dt);
         const impactVy = P.vy;
@@ -5175,6 +5216,13 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                     return;
                 continue;
             }
+            if (!a.sp && !a.dodged && !G.mode) {
+                const cx = P.x + P.w / 2, ft = P.y + P.h;
+                if (oldArrowX >= cx && a.x < cx && !P.ground && a.y >= ft - 6 && a.y - ft < 110) {
+                    a.dodged = true;
+                    zst(G.zone).arrowDodge = (zst(G.zone).arrowDodge || 0) + 1;
+                }
+            }
             for (const p of G.plats) {
                 if (a.x > p.x && a.x < p.x + p.w && a.y > p.y) {
                     a.dead = true;
@@ -5479,6 +5527,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             slideOnlyBlock(e, "choke");
             return;
         }
+        if (!G.mode && G.hidden && e.type === "captain" && e.z != null && e.alive && !e.ko)
+            zst(e.z).camoCap = (zst(e.z).camoCap || 0) + 1;
         if (e.tree && G.player && Math.abs((e.x + e.w / 2) - (G.player.x + G.player.w / 2)) > 120)
             return;
         e.ko = true;
@@ -5849,6 +5899,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                     st.slideK = (st.slideK || 0) + 1;
                 if (how === "stomp")
                     st.stompK = (st.stompK || 0) + 1;
+                if (how === "kick")
+                    st.kickK = (st.kickK || 0) + 1;
                 if (how === "sword" && !G.player.ground)
                     st.airSwordK = (st.airSwordK || 0) + 1;
                 const close = G.t - (st.lastStarKillAt ?? -999) < 1.6;
@@ -6189,6 +6241,57 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             stat("hookClimb");
         }
     }
+    const KICK_T = 0.34;
+    function kickTarget() {
+        const P = G.player;
+        if (!P || P.ground || P.hkMode || P.grab || P.rope || P.gliding)
+            return null;
+        const f = P.face < 0 ? -1 : 1, x0 = f > 0 ? P.x + P.w : P.x;
+        let best = null, bd = 1e9;
+        for (const e of G.enemies) {
+            if (!e.alive || e.ko || e.boss || e.state === "lurk")
+                continue;
+            const d = f > 0 ? e.x - x0 : x0 - (e.x + e.w);
+            if (d < -14 || d > 48)
+                continue;
+            if (e.y < P.y + 10 || e.y - e.h > P.y + P.h + 40)
+                continue;
+            if (d < bd) {
+                bd = d;
+                best = e;
+            }
+        }
+        return best;
+    }
+    function kick() {
+        if (state !== "play" || G.dead)
+            return false;
+        const P = G.player, e = kickTarget();
+        if (!e)
+            return false;
+        P.kick = KICK_T;
+        P.kickTgt = e;
+        P.bflip = 0;
+        P.spin = 0;
+        P.vy = Math.min(P.vy, -60);
+        stat("kick");
+        return true;
+    }
+    function kickHit() {
+        const P = G.player, e = P.kickTgt;
+        P.kickTgt = null;
+        if (!e || !e.alive || e.ko)
+            return;
+        const f = P.face < 0 ? -1 : 1, d = f > 0 ? e.x - (P.x + P.w) : P.x - (e.x + e.w);
+        if (d > 34 || e.y < P.y + 4 || e.y - e.h > P.y + P.h + 46)
+            return;
+        burst(G, e.x + e.w / 2, e.y - e.h * 0.6, "#ffffff", 9, 170);
+        beep(180, 0.09, "square", 0.06, -90);
+        G.shake = Math.max(G.shake || 0, 0.12);
+        kill(e, "kick");
+        if (!G.dead)
+            P.vy = Math.min(P.vy, -170);
+    }
     const BFLIP = 0.5;
     function backFlip() {
         if (state !== "play" || G.dead || G.player.bossLaunch || G.player.bossGrab || G.player.hkMode || G.player.grab || G.player.rope)
@@ -6200,7 +6303,10 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         if (P.jumps === j0 && P.ground === g0)
             return;
         P.spin = 0;
-        P.bflip = BFLIP;
+        P.flipAir = true;
+        P.vy *= 1.06;
+        P.bflipT = clamp(2 * Math.abs(P.vy) / G.grav * 0.97, 0.4, 0.8);
+        P.bflip = P.bflipT;
         stat("bflip");
     }
     function jump() {
@@ -6401,6 +6507,9 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         else if (k === "f" || k === "arrowleft" && e.shiftKey) {
             backFlip();
         }
+        else if (k === "v") {
+            kick();
+        }
         else if (k === "e" || k === "h") {
             hookHeld = true;
             hookPress();
@@ -6424,6 +6533,17 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     });
     let swipe = null, swipeGlide = false, touchHold = false;
     addEventListener("pointerdown", e => {
+        if (state !== "play" || !G || G.dead || G.player.ground || (e.pointerType !== "touch" && e.pointerType !== "pen") || e.clientY < innerHeight * 0.6)
+            return;
+        const target = e.target;
+        if (target.closest && target.closest("button, #pauseBtn, #movePad, #devHud, .screen, #layoutBar, .gbtn"))
+            return;
+        if (kick())
+            e.__kick = true;
+    }, { capture: true, passive: true });
+    addEventListener("pointerdown", e => {
+        if (e.__kick)
+            return;
         if (state !== "play" || !G || G.dead || (e.pointerType !== "touch" && e.pointerType !== "pen") || e.clientX < innerWidth / 2)
             return;
         const target = e.target;
@@ -6432,7 +6552,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         attack();
     }, { capture: true, passive: true });
     addEventListener("pointerdown", e => {
-        if (state !== "play" || !G || G.dead || swipe ||
+        if (e.__kick || state !== "play" || !G || G.dead || swipe ||
             (e.pointerType !== "touch" && e.pointerType !== "pen") || e.clientX >= innerWidth / 2)
             return;
         const target = e.target;
@@ -7927,8 +8047,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const ch = (a[3] && a[3].ch) || a[0];
         return "i-" + (ACH_IC_O[ch] || ACH_IC[achGroup(ch)] || "medal");
     }
-    const GOAL_IC = { noHouse: "house", katanaOnly: "swords", gateFlip: "leap", maxKills: "raider", noSage: "scroll", exactGold: "coins", coins: "coins", enemies: "swords", combo: "claw", scrolls: "scroll", starKill: "shuriken", knifeOnly: "shuriken", noKnife: "shuriken", glideKnife: "chute", glideStomp: "chute", gateGlide: "chute", noJump: "leap", slideRun: "leap", clean: "shield", noDeath: "shield", parry: "shield", knockout: "raider", noKill: "raider", noWeaponKill: "raider", oneMethod: "raider", bossSword: "crown", fast: "clock", fastPair: "clock" };
-    const TASK_IC = { slideOnly: "leap", fast: "clock", flight: "chute", novase: "vase", noRoof: "house", typeSet: "swords", chain: "claw" };
+    const GOAL_IC = { arrowDodge: "target", kickN: "leap", stompKickOnly: "leap", noHouse: "house", katanaOnly: "swords", gateFlip: "leap", maxKills: "raider", noSage: "scroll", exactGold: "coins", coins: "coins", enemies: "swords", combo: "claw", scrolls: "scroll", starKill: "shuriken", knifeOnly: "shuriken", noKnife: "shuriken", glideKnife: "chute", glideStomp: "chute", gateGlide: "chute", noJump: "leap", slideRun: "leap", clean: "shield", noDeath: "shield", parry: "shield", knockout: "raider", noKill: "raider", noWeaponKill: "raider", oneMethod: "raider", bossSword: "crown", fast: "clock", fastPair: "clock" };
+    const TASK_IC = { camoCap: "raider", slideOnly: "leap", fast: "clock", flight: "chute", novase: "vase", noRoof: "house", typeSet: "swords", chain: "claw" };
     const TASK_EV_IC = { scroll: "scroll", superhop: "leap", rope: "leap", grab: "leap", vase: "vase", stand: "house", parry: "shield" };
     const goalIcon = g => "i-" + ((g && GOAL_IC[g.k]) || "swords");
     function taskIcon(t) {
@@ -9046,13 +9166,29 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             return { hip: [0, -20], lean: 0.05, legs: [[-0.12, 0.15], [0.2, 0.3]], arms: [[-0.2, 0.5], [0.35, 0.9]] };
         if (P.roll > 0)
             return { hip: [0, -13], lean: 0.55, legs: [[1.05, 2.1], [1.35, 2.4]], arms: [[0.7, 2.2], [1.05, 2.3]] };
+        if (P.kick > 0) {
+            const u = 1 - P.kick / KICK_T;
+            if (u < 0.18)
+                return { hip: [0, -20], lean: -0.1, legs: [[1.15, 2.2], [0.35, 1.7]], arms: [[1.2, 1.5], [-0.9, 0.6]] };
+            if (u < 0.72)
+                return { hip: [0, -21], lean: -0.42, legs: [[1.62, 0.02], [0.45, 1.9]], arms: [[0.9, 1.6], [-1.9, 0.25]] };
+            return { hip: [0, -20], lean: -0.2, legs: [[1.0, 1.9], [0.3, 1.4]], arms: [[1.1, 1.4], [-1.2, 0.5]] };
+        }
         if (P.bflip > 0 && !P.gliding) {
-            const u = 1 - P.bflip / BFLIP;
-            if (u < 0.14)
-                return { hip: [0, -21], lean: -0.15, legs: [[-0.05, 0.15], [0.1, 0.2]], arms: [[2.9, 0.1], [3.0, 0.1]] };
-            if (u > 0.88)
-                return { hip: [0, -20], lean: 0.1, legs: [[-0.2, 0.5], [0.4, 0.7]], arms: [[-1.3, 0.4], [1.5, 0.4]] };
-            return { hip: [0, -17], lean: 0.35, legs: [[1.25, 2.35], [1.5, 2.5]], arms: [[0.95, 1.5], [1.15, 1.6]] };
+            const u = 1 - P.bflip / (P.bflipT || BFLIP);
+            if (u < 0.08)
+                return { hip: [0, -21], lean: -0.3, legs: [[-0.12, 0.1], [0.05, 0.15]], arms: [[2.6, 0.15], [2.75, 0.1]] };
+            if (u < 0.2)
+                return { hip: [0, -19], lean: -0.05, legs: [[0.7, 1.4], [0.85, 1.6]], arms: [[2.2, 0.6], [2.35, 0.5]] };
+            if (u < 0.78)
+                return { hip: [0, -17], lean: 0.45, legs: [[1.35, 2.45], [1.55, 2.6]], arms: [[1.15, 1.25], [1.3, 1.35]] };
+            if (u < 0.9)
+                return { hip: [0, -19], lean: 0.25, legs: [[0.55, 1.2], [0.75, 1.0]], arms: [[1.9, 0.4], [-1.6, 0.4]] };
+            return { hip: [0, -20], lean: 0.12, legs: [[0.1, 0.45], [0.35, 0.6]], arms: [[1.6, 0.3], [-1.5, 0.35]] };
+        }
+        if (P.flipLand > 0 && P.ground && !(P.atk > 0)) {
+            const k = P.flipLand / 0.16;
+            return { hip: [0, -20 + 6 * k], lean: 0.12 + 0.18 * k, legs: [[0.55 * k + 0.05, 1.5 * k + 0.2], [0.25 * k, 1.1 * k + 0.2]], arms: [[1.4, 0.5], [0.9, 0.6]] };
         }
         if (P.gliding)
             return { hip: [0, -21], lean: 0.08, legs: [[-0.15, 0.35], [0.35, 0.6]], arms: [[2.75, 0.15], [2.95, 0.1]] };
@@ -9203,10 +9339,21 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             c.translate(0, 20);
         }
         else if (P.bflip > 0) {
-            const u = 1 - P.bflip / BFLIP, e = u < 0.12 ? 0 : u > 0.9 ? 1 : (u - 0.12) / 0.78;
-            c.translate(0, -18);
-            c.rotate(-(e * e * (3 - 2 * e)) * Math.PI * 2);
-            c.translate(0, 18);
+            const u = 1 - P.bflip / (P.bflipT || BFLIP);
+            let f;
+            if (u < 0.14)
+                f = 0.07 * (u / 0.14) * (u / 0.14);
+            else if (u < 0.86) {
+                const v = (u - 0.14) / 0.72;
+                f = 0.07 + 0.86 * (v * v * (3 - 2 * v));
+            }
+            else {
+                const v = (u - 0.86) / 0.14;
+                f = 0.93 + 0.07 * (1 - (1 - v) * (1 - v));
+            }
+            c.translate(0, -17);
+            c.rotate(-f * Math.PI * 2);
+            c.translate(0, 17);
         }
         const pz = getPose(P, still), night = MAP !== "col";
         const hip = [pz.hip[0] * KH, pz.hip[1] * KH], sh = [hip[0] + Math.sin(pz.lean) * SK.to, hip[1] - Math.cos(pz.lean) * SK.to];

@@ -1290,7 +1290,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.46" data-en="Prototype v4.46">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.47" data-en="Prototype v4.47">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -2882,6 +2882,10 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     function zoneStarGoals(z) {
         if (z === 1)
             return [{ k: "coins", n: 65 }, { k: "typeMethod", t: "sword", m: "slide", n: 3 }, { k: "ordered", n: 0, a: "sword", b: "stomp" }];
+        if (z === 10) {
+            const auto = zoneStarGoalsAuto(z);
+            return [{ k: "exactGold", n: 20 }, auto[1], auto[2]];
+        }
         if (z === 9)
             return [{ k: "combo", n: 3 }, { k: "clean", n: 0 }, { k: "knockout", t: "captain", n: 2 }];
         if (z === 8)
@@ -2898,6 +2902,9 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             return [{ k: "parry", n: 4 }, { k: "noDeath", n: 0 }, { k: "noKill", t: "sword", n: 0 }];
         if (z === 2)
             return [{ k: "scrolls", n: 3 }, { k: "typeMethod", t: "spear", m: "knife", n: 3 }, { k: "airSword", n: 0 }];
+        return zoneStarGoalsAuto(z);
+    }
+    function zoneStarGoalsAuto(z) {
         const z0 = Math.max(0, Math.floor(z) - 1), lap = Math.floor(z0 / 18);
         const [k, base] = STAR_FIRST_PRESETS[z0 % 18];
         const first = { k, n: Math.min(90, base + lap * 2) };
@@ -2925,6 +2932,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             case "glideKnife": return TRX("Para\u015F\u00FCtle s\u00FCz\u00FClürken b\u0131\u00E7ak kullanarak " + g.n + " ya\u011Fmac\u0131 \u00F6ld\u00FCr", "Kill " + g.n + " raiders with the knife while gliding on the parachute");
             case "noSwing": return TRX("K\u0131l\u0131\u00E7 kullanmadan b\u00F6l\u00FCm\u00FC tamamla", "Finish the zone without sword kills or deflecting arrows");
             case "knifeOnly": return TRX("Yoldaki ek b\u0131\u00E7aklar\u0131 toplay\u0131p sadece onlar\u0131 kullanarak b\u00FCt\u00FCn ya\u011Fmac\u0131lar\u0131 \u00F6ld\u00FCr", "Collect the spare knives on the road and use only them to defeat every raider");
+            case "exactGold": return TRX("B\u00F6l\u00FCm\u00FC tam " + g.n + " alt\u0131n toplayarak bitir", "Finish the zone with exactly " + g.n + " gold collected");
             case "noJump": return TRX("B\u00F6l\u00FCm\u00FC z\u0131plamadan ve s\u00FCz\u00FClmeden bitir", "Finish the zone without jumping or gliding");
             case "oneMethod": return TRX("B\u00FCt\u00FCn " + { sword: "kitsuneleri", spear: "yamyamlar\u0131", archer: "keskin ni\u015Fanc\u0131lar\u0131", captain: "kurnaz ya\u011Fmac\u0131lar\u0131", brute: "e\u015Fk\u0131yalar\u0131", assassin: "pusucular\u0131", javelin: "m\u0131zrak\u00E7\u0131lar\u0131" }[g.t] + " tek bir y\u00F6ntemle \u00F6ld\u00FCr", "Defeat all " + plural(2, ACC_EN[g.t]) + " using only a single method");
             case "starKill": return TRX(g.n + " " + ACC[g.t] + " ninja y\u0131ld\u0131z\u0131 kullanarak yen", "Defeat " + g.n + " " + plural(g.n, ACC_EN[g.t]) + " using ninja stars");
@@ -3038,6 +3046,12 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 const need = st.eSB || 0, other = (st.swordK || 0) + (st.slideK || 0) + (st.stompK || 0);
                 ok = finished && need > 0 && (st.knifeK || 0) >= need && !other;
                 progress = ok ? DONE : (other ? FAIL : (st.knifeK || 0) + "/" + need);
+                break;
+            }
+            case "exactGold": {
+                const c = st.cG || 0;
+                ok = finished && c === g.n;
+                progress = c > g.n ? FAIL : ok ? DONE : c + "/" + g.n;
                 break;
             }
             case "noJump":

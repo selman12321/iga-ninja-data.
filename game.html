@@ -1290,7 +1290,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.50" data-en="Prototype v4.50">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.51" data-en="Prototype v4.51">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -2825,6 +2825,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             return { k: "none", n: 1, custom: 1 };
         if (z === 9)
             return { k: "fast", n: 90, custom: 1 };
+        if (z === 10)
+            return { k: "slideOnly", n: 1, custom: 1 };
         const i = (z - 1) % TASKS.length, lap = Math.floor((z - 1) / TASKS.length);
         const t = Object.assign({}, TASKS[i]);
         const base = t.n + lap;
@@ -2844,6 +2846,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             return TRX("B\u00F6l\u00FCm\u00FC " + t.n + " saniyeden k\u0131sa s\u00FCrede bitir", "Finish the zone in under " + t.n + " seconds");
         if (t.k === "typeSet")
             return TRX("4 farkl\u0131 d\u00FC\u015Fman tipini 4 farkl\u0131 y\u00F6ntemle yen", "Defeat 4 different enemy types using 4 different methods");
+        if (t.k === "slideOnly")
+            return TRX("D\u00FC\u015Fmanlara sadece kayarak zarar ver", "Only damage enemies by sliding");
         if (t.k === "noRoof")
             return TRX("B\u00F6l\u00FCm\u00FC evlerin \u00FCst\u00FCne \u00E7\u0131kmadan bitir", "Finish the zone without climbing onto any rooftop");
         if (t.k === "flight")
@@ -3218,7 +3222,12 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         };
         return go(0, []);
     }
+    function slideOnlyFail(st) {
+        return !!((st.swordK || 0) + (st.knifeK || 0) + (st.stompK || 0) + Object.values(st.koK || {}).reduce((a, b) => a + b, 0));
+    }
     function customBonusText(t, st, done, sp) {
+        if (t.k === "slideOnly")
+            return done ? TRX("Tamamland\u0131", "Completed") : slideOnlyFail(st) ? TRX("Ba\u015Far\u0131s\u0131z", "Failed") : TRX("Kap\u0131da kontrol", "Checked at zone end");
         if (t.k === "typeSet")
             return Math.min(t.n, typeMethodMatch(st)) + " / " + t.n;
         if (t.k === "novase" || t.k === "noRoof")
@@ -3235,12 +3244,12 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const a = st.cS ? Math.min(1, st.cG / st.cS) : 1;
         const b = st.eS ? Math.min(1, st.eK / st.eS) : 1;
         const full = G.genZone > z || !!st.finished, goals = zoneStarGoals(z).map(g => starGoalStatus(g, st, a, b, full));
-        let bonus = t.k === "none" ? false : t.k === "noRoof" ? (!!st.finished && !st.roofed) : t.k === "typeSet" ? typeMethodMatch(st) >= t.n : t.k === "novase" ? (!!st.finished && !st.vaseBroken) : t.k === "flight" ? (st.flightBest || 0) >= t.n : t.k === "fast" ? (!!st.finished && st.finishTime <= t.n) : st.sp >= t.n;
+        let bonus = t.k === "none" ? false : t.k === "slideOnly" ? (!!st.finished && !slideOnlyFail(st) && (st.slideK || 0) > 0) : t.k === "noRoof" ? (!!st.finished && !st.roofed) : t.k === "typeSet" ? typeMethodMatch(st) >= t.n : t.k === "novase" ? (!!st.finished && !st.vaseBroken) : t.k === "flight" ? (st.flightBest || 0) >= t.n : t.k === "fast" ? (!!st.finished && st.finishTime <= t.n) : st.sp >= t.n;
         const camp = !G.mode && G.fromBossCk === z;
         if (camp) {
             const raw = zoneStarGoals(z);
             goals.forEach((g, i) => { if (g.ok && !STAR_BOSSCK_OK.has(raw[i].k)) { g.ok = false; g.progress = "\u2014"; } });
-            if (["noRoof", "novase", "fast"].includes(t.k))
+            if (["noRoof", "novase", "fast", "slideOnly"].includes(t.k))
                 bonus = false;
         }
         const prior = G.mode ? 0 : starBits(z);
@@ -7847,7 +7856,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         return "i-" + (ACH_IC_O[ch] || ACH_IC[achGroup(ch)] || "medal");
     }
     const GOAL_IC = { noSage: "scroll", exactGold: "coins", coins: "coins", enemies: "swords", combo: "claw", scrolls: "scroll", starKill: "shuriken", knifeOnly: "shuriken", noKnife: "shuriken", glideKnife: "chute", glideStomp: "chute", gateGlide: "chute", noJump: "leap", slideRun: "leap", clean: "shield", noDeath: "shield", parry: "shield", knockout: "raider", noKill: "raider", noWeaponKill: "raider", oneMethod: "raider", bossSword: "crown", fast: "clock", fastPair: "clock" };
-    const TASK_IC = { fast: "clock", flight: "chute", novase: "vase", noRoof: "house", typeSet: "swords", chain: "claw" };
+    const TASK_IC = { slideOnly: "leap", fast: "clock", flight: "chute", novase: "vase", noRoof: "house", typeSet: "swords", chain: "claw" };
     const TASK_EV_IC = { scroll: "scroll", superhop: "leap", rope: "leap", grab: "leap", vase: "vase", stand: "house", parry: "shield" };
     const goalIcon = g => "i-" + ((g && GOAL_IC[g.k]) || "swords");
     function taskIcon(t) {

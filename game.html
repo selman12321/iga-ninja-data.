@@ -1290,7 +1290,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.54" data-en="Prototype v4.54">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.55" data-en="Prototype v4.55">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -2886,10 +2886,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     function zoneStarGoals(z) {
         if (z === 1)
             return [{ k: "coins", n: 65 }, { k: "typeMethod", t: "sword", m: "slide", n: 3 }, { k: "ordered", n: 0, a: "sword", b: "stomp" }];
-        if (z === 10) {
-            const auto = zoneStarGoalsAuto(z);
-            return [{ k: "exactGold", n: 20 }, { k: "noSage", n: 0 }, auto[2]];
-        }
+        if (z === 10)
+            return [{ k: "exactGold", n: 20 }, { k: "noSage", n: 0 }, { k: "maxKills", n: 4 }];
         if (z === 9)
             return [{ k: "combo", n: 3 }, { k: "clean", n: 0 }, { k: "knockout", t: "captain", n: 2 }];
         if (z === 8)
@@ -2936,6 +2934,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             case "glideKnife": return TRX("Para\u015F\u00FCtle s\u00FCz\u00FClürken b\u0131\u00E7ak kullanarak " + g.n + " ya\u011Fmac\u0131 \u00F6ld\u00FCr", "Kill " + g.n + " raiders with the knife while gliding on the parachute");
             case "noSwing": return TRX("K\u0131l\u0131\u00E7 kullanmadan b\u00F6l\u00FCm\u00FC tamamla", "Finish the zone without sword kills or deflecting arrows");
             case "knifeOnly": return TRX("Yoldaki ek b\u0131\u00E7aklar\u0131 toplay\u0131p sadece onlar\u0131 kullanarak b\u00FCt\u00FCn ya\u011Fmac\u0131lar\u0131 \u00F6ld\u00FCr", "Collect the spare knives on the road and use only them to defeat every raider");
+            case "maxKills": return TRX("En fazla " + g.n + " d\u00FC\u015Fman \u00F6ld\u00FCrebilirsin", "You can defeat at most " + g.n + " enemies");
             case "noSage": return TRX("Bilge Adam'a u\u011Framadan b\u00F6l\u00FCm\u00FC bitir", "Finish the zone without stopping by the Wise Man");
             case "exactGold": return TRX("B\u00F6l\u00FCm\u00FC tam " + g.n + " alt\u0131n toplayarak bitir", "Finish the zone with exactly " + g.n + " gold collected");
             case "noJump": return TRX("B\u00F6l\u00FCm\u00FC z\u0131plamadan ve s\u00FCz\u00FClmeden bitir", "Finish the zone without jumping or gliding");
@@ -3051,6 +3050,12 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 const need = st.eSB || 0, other = (st.swordK || 0) + (st.slideK || 0) + (st.stompK || 0);
                 ok = finished && need > 0 && (st.knifeK || 0) >= need && !other;
                 progress = ok ? DONE : (other ? FAIL : (st.knifeK || 0) + "/" + need);
+                break;
+            }
+            case "maxKills": {
+                const c = st.eK || 0;
+                ok = finished && c <= g.n;
+                progress = c > g.n ? FAIL : ok ? DONE : c + "/" + g.n;
                 break;
             }
             case "noSage":
@@ -7874,7 +7879,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const ch = (a[3] && a[3].ch) || a[0];
         return "i-" + (ACH_IC_O[ch] || ACH_IC[achGroup(ch)] || "medal");
     }
-    const GOAL_IC = { noSage: "scroll", exactGold: "coins", coins: "coins", enemies: "swords", combo: "claw", scrolls: "scroll", starKill: "shuriken", knifeOnly: "shuriken", noKnife: "shuriken", glideKnife: "chute", glideStomp: "chute", gateGlide: "chute", noJump: "leap", slideRun: "leap", clean: "shield", noDeath: "shield", parry: "shield", knockout: "raider", noKill: "raider", noWeaponKill: "raider", oneMethod: "raider", bossSword: "crown", fast: "clock", fastPair: "clock" };
+    const GOAL_IC = { maxKills: "raider", noSage: "scroll", exactGold: "coins", coins: "coins", enemies: "swords", combo: "claw", scrolls: "scroll", starKill: "shuriken", knifeOnly: "shuriken", noKnife: "shuriken", glideKnife: "chute", glideStomp: "chute", gateGlide: "chute", noJump: "leap", slideRun: "leap", clean: "shield", noDeath: "shield", parry: "shield", knockout: "raider", noKill: "raider", noWeaponKill: "raider", oneMethod: "raider", bossSword: "crown", fast: "clock", fastPair: "clock" };
     const TASK_IC = { slideOnly: "leap", fast: "clock", flight: "chute", novase: "vase", noRoof: "house", typeSet: "swords", chain: "claw" };
     const TASK_EV_IC = { scroll: "scroll", superhop: "leap", rope: "leap", grab: "leap", vase: "vase", stand: "house", parry: "shield" };
     const goalIcon = g => "i-" + ((g && GOAL_IC[g.k]) || "swords");

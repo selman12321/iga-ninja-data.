@@ -1290,7 +1290,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.52" data-en="Prototype v4.52">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.53" data-en="Prototype v4.53">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -5442,6 +5442,10 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         }
     }
     function chokeEnemy(e) {
+        if (slideOnlyRule(e)) {
+            slideOnlyBlock(e, "choke");
+            return;
+        }
         if (e.tree && G.player && Math.abs((e.x + e.w / 2) - (G.player.x + G.player.w / 2)) > 120)
             return;
         e.ko = true;
@@ -5751,9 +5755,25 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         if (G && !G.mode)
             zst(G.zone).vaseBroken = (zst(G.zone).vaseBroken || 0) + 1;
     }
+    function slideOnlyRule(e) {
+        return !G.mode && !autoDemo.enabled && e.z != null && zoneTask(e.z).k === "slideOnly";
+    }
+    function slideOnlyBlock(e, how) {
+        if (how === "knife") {
+            burst(G, e.x + e.w / 2, e.y - e.h / 2, "#ffffff", 6, 140);
+            beep(1800, 0.06, "square", 0.04);
+            addText(e.x + e.w / 2, e.y - e.h - 8, TRX("SADECE KAYARAK", "SLIDE ONLY"), "#ffffff");
+            return;
+        }
+        die(TRX("Sadece kayarak yenebilirsin", "Only sliding works here"), false, true, "enemy");
+    }
     function kill(e, how) {
         if (!e.alive)
             return;
+        if (how !== "slide" && how !== "dagger" && slideOnlyRule(e)) {
+            slideOnlyBlock(e, how);
+            return;
+        }
         if (e.tree && G.player && Math.abs((e.x + e.w / 2) - (G.player.x + G.player.w / 2)) > 120) {
             if (!(e.clang > 0)) {
                 e.clang = 0.3;

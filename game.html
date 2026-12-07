@@ -1290,7 +1290,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.60" data-en="Prototype v4.60">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.61" data-en="Prototype v4.61">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -4740,11 +4740,27 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 if (!e.alive || e.ko || P.ground || behind || P.kickArm > 0.9) {
                     P.kickTgt = null;
                     P.kickHitAt = P.kick;
+                    if (!P.kickExt)
+                        P.kick = 0;
                 }
                 else {
                     kickAim(P, e);
-                    if (kickTouch(P, e))
-                        kickHit();
+                    const gap = kickGap(P, e);
+                    if (!P.kickExt) {
+                        if (gap <= 16)
+                            P.kickExt = 1e-4;
+                    }
+                    else {
+                        P.kickExt += dt;
+                        if (P.kickExt >= 0.07) {
+                            if (gap === 0)
+                                kickHit();
+                            else if (gap > 22 || P.kickExt > 0.2) {
+                                P.kickTgt = null;
+                                P.kickHitAt = P.kick;
+                            }
+                        }
+                    }
                 }
             }
             if (!P.kickTgt)
@@ -6285,6 +6301,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         P.kick = KICK_T;
         P.kickHitAt = 0;
         P.kickArm = 0;
+        P.kickExt = 0;
         P.kickTgt = e;
         P.bflip = 0;
         P.spin = 0;
@@ -6292,10 +6309,14 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         stat("kick");
         return true;
     }
-    function kickTouch(P, e) {
+    function kickGap(P, e) {
         const f = P.face < 0 ? -1 : 1, sc = P.h / 40, a = P.kickA || 1.6;
         const fx = P.x + P.w / 2 + f * Math.sin(a) * 18 * sc, fy = P.y + P.h - 21 * KH * sc + Math.cos(a) * 18 * sc;
-        return !(fx < e.x - 6 || fx > e.x + e.w + 6 || fy < e.y - e.h - 6 || fy > e.y + 4);
+        const dx = Math.max(e.x - 6 - fx, 0, fx - (e.x + e.w + 6)), dy = Math.max(e.y - e.h - 6 - fy, 0, fy - (e.y + 4));
+        return Math.hypot(dx, dy);
+    }
+    function kickTouch(P, e) {
+        return kickGap(P, e) === 0;
     }
     function kickAim(P, e) {
         const f = P.face < 0 ? -1 : 1, sc = P.h / 40, hx = P.x + P.w / 2, hy = P.y + P.h - 21 * KH * sc;
@@ -9194,10 +9215,12 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             return { hip: [0, -20], lean: 0.05, legs: [[-0.12, 0.15], [0.2, 0.3]], arms: [[-0.2, 0.5], [0.35, 0.9]] };
         if (P.roll > 0)
             return { hip: [0, -13], lean: 0.55, legs: [[1.05, 2.1], [1.35, 2.4]], arms: [[0.7, 2.2], [1.05, 2.3]] };
-        if (P.kick > 0) {
-            const ext = P.kickTgt ? (P.kickArm || 0) >= 0.05 : (P.kickHitAt || KICK_T) - P.kick < 0.17;
-            if (P.kickTgt && !ext)
-                return { hip: [0, -20], lean: -0.1, legs: [[(P.kickA || 1.62) - 0.45, 2.2], [0.35, 1.7]], arms: [[1.2, 1.5], [-0.9, 0.6]] };
+        if (P.kick > 0 && !(P.kickTgt && !P.kickExt)) {
+            if (P.kickTgt && P.kickExt > 0) {
+                const a = P.kickA || 1.62, k = Math.min(1, P.kickExt / 0.07), k2 = k * k * (3 - 2 * k);
+                return { hip: [0, -20.5], lean: -0.1 - 0.32 * k2 + (1.62 - a) * 0.35 * k2, legs: [[a - 0.5 * (1 - k2), 2.2 - 2.18 * k2], [0.4, 1.8]], arms: [[1.05, 1.55], [-0.9 - 1.0 * k2, 0.6 - 0.35 * k2]] };
+            }
+            const ext = !P.kickTgt && (P.kickHitAt || KICK_T) - P.kick < 0.17;
             if (ext) {
                 const a = P.kickA || 1.62;
                 return { hip: [0, -21], lean: -0.42 + (1.62 - a) * 0.35, legs: [[a, 0.02], [0.45, 1.9]], arms: [[0.9, 1.6], [-1.9, 0.25]] };

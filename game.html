@@ -1290,7 +1290,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.69" data-en="Prototype v4.69">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.70" data-en="Prototype v4.70">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -5361,7 +5361,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             const arrowSweptRight = Math.max(oldArrowX, a.x) + 8;
             const arrowSweptTop = Math.min(oldArrowY, a.y) - 8;
             const arrowSweptBottom = Math.max(oldArrowY, a.y) + 8;
-            if (P.atk > 0 && arrowSweptRight >= arrowBladeLeft && arrowSweptLeft <= arrowBladeRight &&
+            const castleTrim = a.castle ? 3 : 0;
+            if (P.atk > (a.castle ? 0.05 : 0) && arrowSweptRight >= arrowBladeLeft + (arrowBladeFace < 0 ? castleTrim : 0) && arrowSweptLeft <= arrowBladeRight - (arrowBladeFace < 0 ? 0 : castleTrim) &&
                 arrowSweptBottom >= P.y - 18 && arrowSweptTop <= P.y + P.h + 12) {
                 a.dead = true;
                 burst(G, a.x, a.y, "#ffffff", 8, 140);

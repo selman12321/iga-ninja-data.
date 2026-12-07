@@ -1290,7 +1290,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.65" data-en="Prototype v4.65">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.66" data-en="Prototype v4.66">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -3638,23 +3638,54 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             ctx.arc(sx + t.w / 2, top + 34, 5, Math.PI, 0);
             ctx.lineTo(sx + t.w / 2 + 5, top + 46);
             ctx.fill();
-            ctx.fillStyle = "#a99b85";
-            ctx.fillRect(sx - 4, top - 2, t.w + 8, 7);
-            for (let k = 0; k < 4; k++)
-                ctx.fillRect(sx - 4 + k * ((t.w - 1) / 3), top - 11, 9, 10);
             ctx.strokeStyle = O;
             ctx.lineWidth = 2;
             ctx.strokeRect(sx + 0.5, top + 5, t.w - 1, h);
-            ctx.strokeRect(sx - 3.5, top - 1.5, t.w + 7, 7);
-            for (let k = 0; k < 4; k++)
-                ctx.strokeRect(sx - 3.5 + k * ((t.w - 1) / 3), top - 10.5, 8, 9);
+            const cw = t.w + 36, cx = sx - 18;
+            ctx.fillStyle = "#8f826e";
+            ctx.beginPath();
+            for (let k = 0; k < 6; k++) {
+                const x0 = cx + 3 + k * (cw - 6) / 6, x1 = x0 + (cw - 6) / 6;
+                ctx.moveTo(x0, top + 15);
+                ctx.lineTo(x1, top + 15);
+                ctx.lineTo((x0 + x1) / 2, top + 27);
+                ctx.closePath();
+            }
+            ctx.fill();
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.fillStyle = "#a99b85";
+            ctx.fillRect(cx, top - 2, cw, 18);
+            ctx.fillStyle = "#bfb29b";
+            ctx.fillRect(cx + 3, top, cw - 16, 6);
+            ctx.strokeStyle = "rgba(60,45,30,.45)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(cx, top + 7);
+            ctx.lineTo(cx + cw, top + 7);
+            for (let x = cx + 9; x < cx + cw; x += 15) {
+                ctx.moveTo(x, top - 2);
+                ctx.lineTo(x, top + 7);
+                ctx.moveTo(x + 7, top + 7);
+                ctx.lineTo(x + 7, top + 16);
+            }
+            ctx.stroke();
+            ctx.fillStyle = "#a99b85";
+            const mw = 11, mg = (cw - mw) / 4;
+            for (let k = 0; k < 5; k++)
+                ctx.fillRect(cx + k * mg, top - 13, mw, 12);
+            ctx.strokeStyle = O;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(cx + 0.5, top - 1.5, cw - 1, 17);
+            for (let k = 0; k < 5; k++)
+                ctx.strokeRect(cx + 0.5 + k * mg, top - 12.5, mw - 1, 11);
             ctx.fillStyle = "#5a3a1c";
-            ctx.fillRect(sx + t.w - 7, top - 34, 2, 24);
+            ctx.fillRect(cx + cw - 5, top - 36, 2, 24);
             ctx.fillStyle = "#b3262c";
             ctx.beginPath();
-            ctx.moveTo(sx + t.w - 5, top - 34);
-            ctx.lineTo(sx + t.w + 9 + Math.sin(T * 6) * 2, top - 30);
-            ctx.lineTo(sx + t.w - 5, top - 25);
+            ctx.moveTo(cx + cw - 3, top - 36);
+            ctx.lineTo(cx + cw + 11 + Math.sin(T * 6) * 2, top - 32);
+            ctx.lineTo(cx + cw - 3, top - 27);
             ctx.fill();
         }
     }

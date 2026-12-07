@@ -1290,7 +1290,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.59" data-en="Prototype v4.59">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.60" data-en="Prototype v4.60">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -4733,24 +4733,22 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         if (P.spin > 0)
             P.spin = Math.max(0, P.spin - dt);
         if (P.kick > 0) {
-            P.kick = P.ground ? 0 : Math.max(0, P.kick - dt);
             const e = P.kickTgt;
             if (e) {
-                if (!e.alive || e.ko)
+                P.kickArm = (P.kickArm || 0) + dt;
+                const f = P.face < 0 ? -1 : 1, behind = f * (e.x + e.w / 2 - (P.x + P.w / 2)) < -4;
+                if (!e.alive || e.ko || P.ground || behind || P.kickArm > 0.9) {
                     P.kickTgt = null;
+                    P.kickHitAt = P.kick;
+                }
                 else {
                     kickAim(P, e);
-                    const f = P.face < 0 ? -1 : 1, need = f * P.kickD[0];
-                    if ((need <= 1.5 && Math.abs(P.kickD[1]) <= 3) || P.kick <= KICK_T - 0.13 || P.kick === 0)
+                    if (kickTouch(P, e))
                         kickHit();
-                    else {
-                        P.x += f * Math.min(need, 560 * dt);
-                        P.y += clamp(P.kickD[1], -520 * dt, 520 * dt);
-                        if (P.kickD[1] > 0)
-                            P.vy = Math.max(P.vy, 0);
-                    }
                 }
             }
+            if (!P.kickTgt)
+                P.kick = P.ground ? 0 : Math.max(0, P.kick - dt);
         }
         if (P.bflip > 0)
             P.bflip = (P.ground && P.bflip < (P.bflipT || BFLIP) - 0.12) || P.spin > 0 || P.gliding || P.grab || P.rope || P.hkMode ? 0 : Math.max(0, P.bflip - dt);
@@ -6267,9 +6265,9 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             if (!e.alive || e.ko || e.boss || e.state === "lurk")
                 continue;
             const d = f > 0 ? e.x - x0 : x0 - (e.x + e.w);
-            if (d < -14 || d > 48)
+            if (d < -14 || d > 80)
                 continue;
-            if (e.y < P.y + 10 || e.y - e.h > P.y + P.h + 40)
+            if (e.y < P.y + 10 || e.y - e.h > P.y + P.h + 70)
                 continue;
             if (d < bd) {
                 bd = d;
@@ -6286,13 +6284,18 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             return false;
         P.kick = KICK_T;
         P.kickHitAt = 0;
+        P.kickArm = 0;
         P.kickTgt = e;
         P.bflip = 0;
         P.spin = 0;
-        P.vy = Math.min(P.vy, -60);
         kickAim(P, e);
         stat("kick");
         return true;
+    }
+    function kickTouch(P, e) {
+        const f = P.face < 0 ? -1 : 1, sc = P.h / 40, a = P.kickA || 1.6;
+        const fx = P.x + P.w / 2 + f * Math.sin(a) * 18 * sc, fy = P.y + P.h - 21 * KH * sc + Math.cos(a) * 18 * sc;
+        return !(fx < e.x - 6 || fx > e.x + e.w + 6 || fy < e.y - e.h - 6 || fy > e.y + 4);
     }
     function kickAim(P, e) {
         const f = P.face < 0 ? -1 : 1, sc = P.h / 40, hx = P.x + P.w / 2, hy = P.y + P.h - 21 * KH * sc;
@@ -6308,9 +6311,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         P.kickHitAt = P.kick;
         if (!e || !e.alive || e.ko)
             return;
-        const f = P.face < 0 ? -1 : 1, sc = P.h / 40, a = P.kickA || 1.6;
-        const fx = P.x + P.w / 2 + f * Math.sin(a) * 18 * sc, fy = P.y + P.h - 21 * KH * sc + Math.cos(a) * 18 * sc;
-        if (fx < e.x - 8 || fx > e.x + e.w + 8 || fy < e.y - e.h - 8 || fy > e.y + 4)
+        if (!kickTouch(P, e))
             return;
         burst(G, e.x + e.w / 2, e.y - e.h * 0.6, "#ffffff", 9, 170);
         beep(180, 0.09, "square", 0.06, -90);
@@ -9194,7 +9195,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         if (P.roll > 0)
             return { hip: [0, -13], lean: 0.55, legs: [[1.05, 2.1], [1.35, 2.4]], arms: [[0.7, 2.2], [1.05, 2.3]] };
         if (P.kick > 0) {
-            const u = 1 - P.kick / KICK_T, ext = P.kickTgt ? u >= 0.05 : (P.kickHitAt || KICK_T) - P.kick < 0.17;
+            const ext = P.kickTgt ? (P.kickArm || 0) >= 0.05 : (P.kickHitAt || KICK_T) - P.kick < 0.17;
             if (P.kickTgt && !ext)
                 return { hip: [0, -20], lean: -0.1, legs: [[(P.kickA || 1.62) - 0.45, 2.2], [0.35, 1.7]], arms: [[1.2, 1.5], [-0.9, 0.6]] };
             if (ext) {

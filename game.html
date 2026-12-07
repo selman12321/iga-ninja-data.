@@ -1290,7 +1290,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.67" data-en="Prototype v4.67">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.68" data-en="Prototype v4.68">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -3607,6 +3607,11 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             G.towers = G.towers || [];
             G.towers.push(tw);
             st.towerN = (st.towerN || 0) + 1;
+            for (let j = G.coins.length - 1; j >= 0; j--) {
+                const c = G.coins[j];
+                if (c.z == null && Math.abs(c.x - x) < 200)
+                    G.coins.splice(j, 1);
+            }
         }
     }
     function drawTowers(S, cam) {

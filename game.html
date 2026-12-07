@@ -1290,7 +1290,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.61" data-en="Prototype v4.61">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.62" data-en="Prototype v4.62">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -4745,20 +4745,13 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 }
                 else {
                     kickAim(P, e);
-                    const gap = kickGap(P, e);
-                    if (!P.kickExt) {
-                        if (gap <= 16)
-                            P.kickExt = 1e-4;
-                    }
-                    else {
-                        P.kickExt += dt;
-                        if (P.kickExt >= 0.07) {
-                            if (gap === 0)
-                                kickHit();
-                            else if (gap > 22 || P.kickExt > 0.2) {
-                                P.kickTgt = null;
-                                P.kickHitAt = P.kick;
-                            }
+                    P.kickExt += dt;
+                    if (P.kickExt >= 0.07) {
+                        if (kickGap(P, e) <= 3)
+                            kickHit();
+                        else {
+                            P.kickTgt = null;
+                            P.kickHitAt = P.kick;
                         }
                     }
                 }
@@ -6301,7 +6294,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         P.kick = KICK_T;
         P.kickHitAt = 0;
         P.kickArm = 0;
-        P.kickExt = 0;
+        P.kickExt = 1e-4;
         P.kickTgt = e;
         P.bflip = 0;
         P.spin = 0;
@@ -6314,9 +6307,6 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const fx = P.x + P.w / 2 + f * Math.sin(a) * 18 * sc, fy = P.y + P.h - 21 * KH * sc + Math.cos(a) * 18 * sc;
         const dx = Math.max(e.x - 6 - fx, 0, fx - (e.x + e.w + 6)), dy = Math.max(e.y - e.h - 6 - fy, 0, fy - (e.y + 4));
         return Math.hypot(dx, dy);
-    }
-    function kickTouch(P, e) {
-        return kickGap(P, e) === 0;
     }
     function kickAim(P, e) {
         const f = P.face < 0 ? -1 : 1, sc = P.h / 40, hx = P.x + P.w / 2, hy = P.y + P.h - 21 * KH * sc;
@@ -6332,7 +6322,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         P.kickHitAt = P.kick;
         if (!e || !e.alive || e.ko)
             return;
-        if (!kickTouch(P, e))
+        if (kickGap(P, e) > 3)
             return;
         burst(G, e.x + e.w / 2, e.y - e.h * 0.6, "#ffffff", 9, 170);
         beep(180, 0.09, "square", 0.06, -90);

@@ -1299,7 +1299,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.71" data-en="Prototype v4.71">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.72" data-en="Prototype v4.72">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -8173,7 +8173,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             else
                 save.wEq[kind] = k.id;
             syncWeapons();
-        }, eq ? [TRX("\u00C7\u0131kar", "Take off"), "eq"] : [TRX("Ku\u015Fan", "Equip"), ""], undefined, kind === "sword" ? swordLines(k.id) : knifeLines(k.id), undefined, { cur: "scrap", amt: Math.floor(wPrice(k.id) / 2), fn: () => sellWeapon(kind, k.id) }, kind === "sword" ? { lv: swordLvOf(k.id), fresh: b._lvFresh, fn: () => {
+        }, eq ? [TRX("\u00C7\u0131kar", "Take off"), "eq"] : [TRX("Ku\u015Fan", "Equip"), ""], undefined, kind === "sword" ? swordLines(k.id) : knifeLines(k.id), undefined, { cur: "scrap", amt: sellAmt(kind, k.id), fn: () => sellWeapon(kind, k.id) }, kind === "sword" ? { lv: swordLvOf(k.id), fresh: b._lvFresh, fn: () => {
                 save.wLv = save.wLv || {};
                 save.wLv[k.id] = swordLvOf(k.id) + 1;
                 refreshWeaponCard(key);
@@ -8651,15 +8651,18 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         persist();
         refreshNotif();
     }
+    function sellAmt(kind, id) {
+        return Math.floor(wPrice(id) / 2 * (kind === "sword" ? 1 + 0.25 * (swordLvOf(id) - 1) : 1));
+    }
     function sellWeapon(kind, id) {
-        const key = kind + ":" + id;
+        const key = kind + ":" + id, amt = sellAmt(kind, id);
         save.wOwned = save.wOwned.filter(x => x !== key);
         if (save.wLv)
             delete save.wLv[id];
         if (save.wEq[kind] === id)
             delete save.wEq[kind];
         if (!UNLIMITED_PARTS)
-            save.scrap = (save.scrap || 0) + Math.floor(wPrice(id) / 2);
+            save.scrap = (save.scrap || 0) + amt;
         shopStats();
         syncWeapons();
     }

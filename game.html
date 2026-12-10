@@ -1305,7 +1305,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.76" data-en="Prototype v4.76">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.77" data-en="Prototype v4.77">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -3799,6 +3799,19 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             placeTrees(z, p0);
             placeCastles(z, p0);
             const st = zst(z);
+            if (!G.mode && ZONE_COIN_HIGH[z]) {
+                const kept = G.coins.slice(c0).filter(c => {
+                    if (c.z != null || c.f)
+                        return true;
+                    const fl = surfaceAt(c.x, c.y);
+                    if (fl === Infinity || Math.abs(surfaceAt(c.x - 150, c.y) - fl) > 4 || Math.abs(surfaceAt(c.x + 150, c.y) - fl) > 4)
+                        return false;
+                    c.y = fl - 108;
+                    return true;
+                });
+                G.coins.length = c0;
+                G.coins.push(...kept);
+            }
             const gcap = !G.mode && ZONE_GOLD_CAP[z];
             if (gcap) {
                 const quota = Math.min(gcap, Math.ceil(gcap * clamp((lastEnd() - G.genStart) / ZL, 0, 1)));
@@ -3857,6 +3870,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             G.animals = G.animals.filter(a => !fresh.includes(a));
     }
     const ZONE_GOLD_CAP = { 10: 50 };
+    const ZONE_COIN_HIGH = { 14: 1 };
     function placeCoins(c0) {
         for (let i = c0; i < G.coins.length; i++) {
             const c = G.coins[i];

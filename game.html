@@ -706,6 +706,11 @@ body.portrait #scMenu #playBtn{--h:calc(var(--u)*11)}
 #scShop .item.locked .price,#scShop .wtag:has(.scrapIc){background:linear-gradient(180deg,#eaa63f,#c97a1c);color:#fff;text-shadow:0 1px 0 rgba(90,40,0,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 0 #9a5a10}
 #scShop .item .price .coin{margin-right:.3em}
 #scShop .wtag .scrapIc{width:28px;height:28px;margin:-6px 0}
+#scShop .item.lk{opacity:.72}
+#scShop .item.lk canvas{filter:grayscale(.85) brightness(.85)}
+#scShop .wtag.lkt{background:#5b4a3a;color:#f3e3c4;gap:5px}
+#needPop .box.wd .row .wbtn.lkb{flex:0 1 55%;border-color:#2f1c10;background:linear-gradient(180deg,#8a6244,#6a4630 55%,#5c3b27);color:#fbf0dc;gap:calc(var(--m)*18)}
+#needPop .box.wd .row .wbtn.lkb svg{width:calc(var(--m)*52);height:calc(var(--m)*52)}
 /* silah penceresi */
 #needPop .box.wd{--m:calc(min(.92vw,1.6vh,9.4px)/17);box-sizing:border-box;display:block;position:relative;padding:0;width:calc(var(--m)*1700);height:calc(var(--m)*926);border:calc(var(--m)*7) solid #4a2c14;border-radius:calc(var(--m)*54);background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNzAwIDkyNiIgcHJlc2VydmVBc3BlY3RSYXRpbz0ieE1pZFlNaWQgc2xpY2UiPgo8ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImgxIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZGNjNmE4IiBzdG9wLW9wYWNpdHk9Ii41NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2U4ZDRiNiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxwYXRoIGQ9Ik0wIDU2MCBDMTUwIDQ3MCAzMDAgNDcwIDQzMCA1MjAgQzU2MCA1NzAgNjQwIDU2MCA3NjAgNTIwIEM5MDAgNDcwIDEwMjAgNDcwIDExNjAgNTIwIEMxMzAwIDU3MCAxNDQwIDQ0MCAxNzAwIDUyMCBMMTcwMCA5MjYgTDAgOTI2WiIgZmlsbD0idXJsKCNoMSkiLz4KPHBhdGggZD0iTTAgNzAwIEMyMDAgNjQwIDM4MCA2NTAgNTYwIDY5MCBDNzYwIDczNSA5MDAgNzAwIDExMDAgNjYwIEMxMzAwIDYyMCAxNTAwIDY1MCAxNzAwIDY5MCBMMTcwMCA5MjYgTDAgOTI2WiIgZmlsbD0iI2UyY2RiMCIgb3BhY2l0eT0iLjU1Ii8+CjxwYXRoIGQ9Ik0wIDgwMCBDMjYwIDc2MCA1MjAgNzkwIDc2MCA4MTAgQzEwMDAgODMwIDEzMDAgNzgwIDE3MDAgNzkwIEwxNzAwIDkyNiBMMCA5MjZaIiBmaWxsPSIjZDljMmE0IiBvcGFjaXR5PSIuNSIvPgo8ZyBmaWxsPSIjY2RiNDk2IiBvcGFjaXR5PSIuNyI+CjxyZWN0IHg9IjE1NDkiIHk9IjIzNiIgd2lkdGg9IjYiIGhlaWdodD0iNTYiLz48Y2lyY2xlIGN4PSIxNTUyIiBjeT0iMjMwIiByPSI5Ii8+PGNpcmNsZSBjeD0iMTU1MiIgY3k9IjI1NiIgcj0iNiIvPgo8cGF0aCBkPSJNMTQ3NiAzMjIgUTE1NTIgMjk2IDE2MjggMzIyIEwxNjEyIDMzNiBMMTQ5MiAzMzZaIi8+CjxwYXRoIGQ9Ik0xNTAwIDM0NiBRMTU1MiAzMzAgMTYwNCAzNDYgTDE1OTYgMzYwIEwxNTA4IDM2MFoiLz4KPHJlY3QgeD0iMTUxNCIgeT0iMzYwIiB3aWR0aD0iNzYiIGhlaWdodD0iMzQiLz4KPHBhdGggZD0iTTE0NTAgMzk2IFExNTUyIDM2NiAxNjU0IDM5NiBMMTYzNiA0MTQgTDE0NjggNDE0WiIvPgo8cmVjdCB4PSIxNTAwIiB5PSI0MTQiIHdpZHRoPSIxMDQiIGhlaWdodD0iNTIiLz4KPC9nPgo8cGF0aCBkPSJNLTEwIDIzOCBDNDAgMjUwIDEwMCAyNTggMTYwIDMwMCBDMTkwIDMyMiAyMTAgMzMwIDI0MCAzNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzVhM2EyNCIgc3Ryb2tlLXdpZHRoPSI5IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHBhdGggZD0iTTYwIDI2MiBDOTAgMjgwIDExMCAzMDAgMTE4IDMzMCBNMTUwIDI4OCBDMTY1IDI3MCAxOTAgMjYyIDIyMCAyNjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzVhM2EyNCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHBvbHlnb24gcG9pbnRzPSI0Ny4wLDE3OS4zIDY0LjEsMTk1LjMgODIuMywxODEuOCA3OC4zLDIwNC4zIDk1LjksMjA4LjAgNzUuNywyMTkuNCA4NC43LDIzOC40IDY1LjgsMjMxLjEgNTYuMSwyNDguOCA1MC44LDIyOC41IDI4LjAsMjMyLjcgMzkuMSwyMTguNiAyMS42LDIwMy45IDQ0LjIsMjAyLjYiIGZpbGw9IiNjOTI2MWQiLz48cG9seWdvbiBwb2ludHM9IjEzMS40LDIwMi41IDEzNy4wLDIyOS4xIDE2My4yLDIyOC4zIDE0NC41LDI0Ny4wIDE1OC43LDI2Mi4yIDEzMi4wLDI1OS42IDEyNy45LDI4My42IDExNC45LDI2NC4xIDkzLjksMjc0LjQgMTAyLjMsMjUxLjYgNzcuOSwyNDAuNiA5Ny44LDIzNC41IDkwLjksMjA5LjAgMTEzLjIsMjIyLjciIGZpbGw9IiNkNjNhMjgiLz48cG9seWdvbiBwb2ludHM9IjIxMC43LDI1OS40IDIwNS4xLDI4My40IDIyNy4wLDI5Mi45IDIwNC40LDMwMS4xIDIxMC4zLDMxOS4wIDE4OS4zLDMwNi43IDE3Ni43LDMyNC44IDE3My40LDMwMy44IDE1Mi4yLDMwNC4yIDE2Ny44LDI4OC43IDE1Mi4wLDI3MC4yIDE3MC43LDI3Mi44IDE3NC45LDI0OS4xIDE4OC4wLDI2OS4wIiBmaWxsPSIjYzkyNjFkIi8+PHBvbHlnb24gcG9pbnRzPSIxOS40LDI3MC41IDM5LjAsMjgwLjkgNTIuMywyNjQuMiA1NC4yLDI4NS43IDcxLjEsMjg0LjggNTUuNSwzMDAuMSA2OC4zLDMxNS4zIDQ5LjMsMzEzLjMgNDQuNywzMzEuOSAzNC44LDMxNC42IDE1LjEsMzI0LjAgMjEuNywzMDguNCAyLjEsMjk5LjMgMjIuNSwyOTIuNSIgZmlsbD0iI2I4MWYxOCIvPjxwb2x5Z29uIHBvaW50cz0iMTAyLjMsMjc4LjYgMTA5LjksMzAzLjQgMTM0LjcsMzAwLjYgMTE4LjUsMzE5LjkgMTMzLjIsMzMzLjEgMTA3LjcsMzMyLjkgMTA1LjcsMzU2LjAgOTEuNywzMzguNiA3Mi42LDM1MC4yIDc4LjcsMzI3LjggNTQuNiwzMTkuMyA3My4wLDMxMS45IDY0LjQsMjg4LjIgODYuNywyOTkuMyIgZmlsbD0iI2Q2M2EyOCIvPjxwb2x5Z29uIHBvaW50cz0iMTUwLjcsMzA1LjIgMTY1LjUsMzIxLjcgMTgzLjgsMzEwLjUgMTc4LjIsMzMxLjQgMTk0LjQsMzM2LjQgMTc0LjUsMzQ1LjQgMTgxLjQsMzY0LjEgMTY0LjIsMzU1LjYgMTUzLjUsMzcxLjUgMTUwLjIsMzUyLjAgMTI4LjQsMzU0LjEgMTM5LjksMzQxLjYgMTI0LjcsMzI2LjQgMTQ2LjEsMzI3LjAiIGZpbGw9IiNjOTI2MWQiLz48cG9seWdvbiBwb2ludHM9IjIzOS42LDMwMi44IDIzMC45LDMxOS4xIDI0NC45LDMzMC4yIDIyNi45LDMzMS44IDIyNy43LDM0NS45IDIxNC45LDMzMi45IDIwMi4yLDM0My42IDIwMy45LDMyNy43IDE4OC41LDMyMy45IDIwMi44LDMxNS43IDE5NS4wLDI5OS4yIDIwOC4wLDMwNC44IDIxNS42LDI4OC40IDIyMS4yLDMwNS40IiBmaWxsPSIjZDYzYTI4Ii8+PHBvbHlnb24gcG9pbnRzPSIzNy43LDIyNy44IDM4LjMsMjQ2LjMgNTYuMCwyNDguOSA0MS4yLDI1OS4zIDQ4LjksMjcxLjEgMzEuMywyNjYuMiAyNS43LDI4MS44IDE5LjMsMjY3LjIgNC4wLDI3MS43IDEyLjMsMjU3LjQgLTIuNywyNDcuMCAxMS4zLDI0NS4zIDkuNywyMjcuNCAyMy4xLDIzOS4yIiBmaWxsPSIjYjgxZjE4Ii8+PHBvbHlnb24gcG9pbnRzPSIyMTYuMCwxNzMuOSAyMTUuMywxODcuNSAyMjguMCwxOTAuNSAyMTYuNiwxOTcuMSAyMjEuNCwyMDYuMyAyMDguOSwyMDEuNiAyMDMuOCwyMTIuNiAyMDAuMSwyMDEuNiAxODguNiwyMDMuOCAxOTUuNiwxOTMuOSAxODUuMywxODUuNCAxOTUuNiwxODUuMCAxOTUuNiwxNzEuOCAyMDQuNiwxODEuMyIgZmlsbD0iI2Q2M2EyOCIvPgo8Zz48cGF0aCBkPSJNODkgOTI2IFExMTEgODM2LjAgMTE1LjAgNzc2IFExMjEgODY2LjAgMTIxIDkyNloiIGZpbGw9IiM0YjM1MjMiLz48cGF0aCBkPSJNMTI1IDkyNiBRMTQ1IDg2MC4wIDE1NS4xMiA4MTYgUTE1MyA4ODIuMCAxNTMgOTI2WiIgZmlsbD0iIzRiMzUyMyIvPjxwYXRoIGQ9Ik0xNTkgOTI2IFExNzcgODg0LjAgMTkyLjg4IDg1NiBRMTgzIDg5OC4wIDE4MyA5MjZaIiBmaWxsPSIjNGIzNTIzIi8+PHBhdGggZD0iTTYyIDkyNiBRODEgODY2LjAgNzkuNiA4MjYgUTg4IDg4Ni4wIDg4IDkyNloiIGZpbGw9IiM0YjM1MjMiLz48cGF0aCBkPSJNMzIgOTI2IFE0OSA4OTAuMCA0MS44NCA4NjYgUTU0IDkwMi4wIDU0IDkyNloiIGZpbGw9IiM0YjM1MjMiLz48cGF0aCBkPSJNMTYyNiA5MjYgUTE2MDQgODM2LjAgMTYwMC4wIDc3NiBRMTU5NCA4NjYuMCAxNTk0IDkyNloiIGZpbGw9IiM0YjM1MjMiLz48cGF0aCBkPSJNMTU5MCA5MjYgUTE1NzAgODYwLjAgMTU1OS44OCA4MTYgUTE1NjIgODgyLjAgMTU2MiA5MjZaIiBmaWxsPSIjNGIzNTIzIi8+PHBhdGggZD0iTTE1NTYgOTI2IFExNTM4IDg4NC4wIDE1MjIuMTIgODU2IFExNTMyIDg5OC4wIDE1MzIgOTI2WiIgZmlsbD0iIzRiMzUyMyIvPjxwYXRoIGQ9Ik0xNjUzIDkyNiBRMTYzNCA4NjYuMCAxNjM1LjQgODI2IFExNjI3IDg4Ni4wIDE2MjcgOTI2WiIgZmlsbD0iIzRiMzUyMyIvPjxwYXRoIGQ9Ik0xNjgzIDkyNiBRMTY2NiA4OTAuMCAxNjczLjE2IDg2NiBRMTY2MSA5MDIuMCAxNjYxIDkyNloiIGZpbGw9IiM0YjM1MjMiLz48L2c+Cjwvc3ZnPg==") center/cover no-repeat,linear-gradient(180deg,#f7e9d2,#f1dcbd);box-shadow:inset 0 0 calc(var(--m)*70) rgba(150,100,50,.18),0 calc(var(--m)*10) 0 rgba(0,0,0,.28);overflow:hidden;color:#3a1d0b;font-family:var(--toon)}
 #needPop .box.wd .wtop,#needPop .box.wd .wside{display:contents}
@@ -1300,7 +1305,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.73" data-en="Prototype v4.73">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.74" data-en="Prototype v4.74">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -1652,6 +1657,19 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     const KNIFE_ST = { yildiz: [0.05, 1.15, 0], yildiz6: [0.06, 1.15, 0], yildiz8: [0.08, 1.1, 1], kunai: [0.2, 1.1, 1], obsidyen: [0.2, 1, 0], av: [0.3, 0.95, 0], kamp: [0.35, 0.9, 0], busch: [0.3, 0.95, 0], caki: [0.1, 1, 0], hancer: [0.25, 1, 1], itme: [0.15, 0.9, 0], kasatura: [0.3, 0.95, 0], sustali: [0.12, 1, 0], okc3s: [0.45, 0.85, 0], kabar: [0.36, 0.9, 1], minikabar: [0.2, 1, 0], asek: [0.3, 0.95, 0], fairbairn: [0.2, 1.05, 1], guardian: [0.15, 1, 0], karambit: [0.1, 1.05, 0], karambit2: [0.06, 1.1, 0] };
     const knifeSt = () => KNIFE_ST[save.wEq.knife];
     const knifeCd = k => 0.2 + 0.4 * (k ? k[0] : 0.25);
+    let W_UNLOCK_C = null;
+    const W_UNLOCK = () => {
+        if (W_UNLOCK_C)
+            return W_UNLOCK_C;
+        const m = (W_UNLOCK_C = {});
+        const sw = SWORDS.slice().sort((a, b) => wPrice(a.id) - wPrice(b.id) || a.id.localeCompare(b.id));
+        sw.forEach((k, i) => { m["sword:" + k.id] = i < 3 ? 1 : 3 + (i - 3) * 2; });
+        KNIVES.forEach((k, i) => { m["knife:" + k.id] = i < 3 ? 1 : 2 + (i - 3) * 2; });
+        return m;
+    };
+    const wNeed = key => W_UNLOCK()[key] || 1;
+    const wOpen = key => save.creator || save.wOwned.includes(key) || ((save.st && save.st.maxZone) || 1) >= wNeed(key);
+    const wOrder = (list, kind, cur) => list.slice().sort((a, b) => { const ka = kind + ":" + a.id, kb = kind + ":" + b.id, la = !wOpen(ka), lb = !wOpen(kb); return (b.id === cur) - (a.id === cur) || la - lb || (la && lb ? wNeed(ka) - wNeed(kb) : 0) || a.name.localeCompare(b.name, save.lang === "en" ? "en" : "tr"); });
     const alpha = (list, cur) => list.slice().sort((a, b) => (b.id === cur) - (a.id === cur) || a.name.localeCompare(b.name, save.lang === "en" ? "en" : "tr"));
     const SWORDS = [
         { id: "katana", name: "Katana" },
@@ -7618,7 +7636,14 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             G.cactusHits = 0;
             zs.finishTime = Math.max(0, G.t - (G.zT0 || 0));
             stat("zones");
+            const mz0 = (save.st && save.st.maxZone) || 1;
             statMax("maxZone", g.zone);
+            if (g.zone > mz0 && !save.creator) {
+                for (const [key, need] of Object.entries(W_UNLOCK()))
+                    if (need > mz0 && need <= g.zone && !save.wOwned.includes(key))
+                        save.notifs.push("open:" + key);
+                refreshNotif();
+            }
         }
         $("zTitle").textContent = TRX("B\u00F6lge ", "Zone ") + prev + TRX(" tamamland\u0131!", " complete!");
         $("zCoins").textContent = "+" + (G.coinsGot - G.zC0);
@@ -8158,7 +8183,17 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             lt.textContent = "\u2605" + swordLvOf(k.id);
             act.prepend(lt);
         }
-        const fgEnd = save.forge[key];
+        const fgEnd = save.forge[key], locked = !owned && !fgEnd && !wOpen(key);
+        b.classList.toggle("lk", locked);
+        if (locked) {
+            const tg = document.createElement("span");
+            tg.className = "wtag lkt";
+            tg.innerHTML = "<svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\"><path d=\"M7 10V7a5 5 0 0 1 10 0v3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><rect x=\"4\" y=\"10\" width=\"16\" height=\"12\" rx=\"3\" fill=\"currentColor\"/></svg><span></span>";
+            tg.lastChild.textContent = TRX("B\u00F6lge " + wNeed(key), "Zone " + wNeed(key));
+            act.appendChild(tg);
+            b.onclick = () => buyPop(k.name, 0, cv => W3.add(cv, k.id, 0.6, true), () => { }, [tg.innerHTML, "lkb"], undefined, kind === "sword" ? swordLines(k.id) : knifeLines(k.id));
+            return;
+        }
         if (!owned) {
             const tg = document.createElement("span");
             tg.className = "wtag";
@@ -8196,7 +8231,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     function renderLoot() {
         syncCostumes();
         W3.reset();
-        for (const [elId, list, kind] of [["lSwd", alpha(SWORDS, save.wEq.sword), "sword"], ["lKnv", alpha(KNIVES, save.wEq.knife), "knife"]]) {
+        for (const [elId, list, kind] of [["lSwd", wOrder(SWORDS, "sword", save.wEq.sword), "sword"], ["lKnv", wOrder(KNIVES, "knife", save.wEq.knife), "knife"]]) {
             const kl = $(elId);
             kl.innerHTML = "";
             for (const k of list) {
@@ -8595,8 +8630,11 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     }
     catch (e) { } };
     function notifText(key) {
+        const op = key.startsWith("open:");
+        if (op)
+            key = key.slice(5);
         const [kd, id] = key.split(":"), it = (kd === "sword" ? SWORDS : KNIVES).find(x => x.id === id);
-        return (it ? it.name : id) + TRX(" haz\u0131r", " is ready");
+        return (it ? it.name : id) + (op ? TRX(" a\u00E7\u0131ld\u0131", " unlocked") : TRX(" haz\u0131r", " is ready"));
     }
     function refreshNotif() {
         const d = $("notifDot"), n = save.notifs.length;
@@ -9321,7 +9359,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     }
     function syncWeapons() {
         knifeIcon();
-        for (const [elId, list, kind] of [["lSwd", alpha(SWORDS, save.wEq.sword), "sword"], ["lKnv", alpha(KNIVES, save.wEq.knife), "knife"]]) {
+        for (const [elId, list, kind] of [["lSwd", wOrder(SWORDS, "sword", save.wEq.sword), "sword"], ["lKnv", wOrder(KNIVES, "knife", save.wEq.knife), "knife"]]) {
             const kl = $(elId), by = new Map([...kl.children].map(e => [e.dataset.wkey, e]));
             let prev = null;
             for (const k of list) {

@@ -994,6 +994,15 @@ body.portrait #hud #pauseBtn{left:206px}
 #scPause .h2,#scZone .h2{color:#fff;font:700 52px/1.1 var(--toon);text-shadow:0 3px 0 rgba(0,0,0,.35);margin:0}
 .pmed{position:absolute;left:50%;top:-56px;width:104px;height:104px;margin-left:-52px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2e3a7c,#131a3d 75%);border:5px solid #f0bd4f;box-shadow:0 0 0 3px rgba(10,12,30,.6),0 0 22px rgba(255,186,64,.5);display:grid;place-items:center}
 .pmed svg{width:56%;height:56%;fill:#fff;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
+#findStar{display:none;width:120%;height:120%;margin:-10%}
+#scPause .ftl{display:none}
+#scPause.find .ftl{display:block}
+#scPause.find .pttl>.h2:not(.ftl),#scPause.find .pmed svg,#scPause.find .pause-requirements,#scPause.find .pause-actions{display:none}
+#scPause.find #findStar{display:block}
+#scPause.find .card{max-width:560px;padding-top:66px}
+#scPause.find .ftl{font-size:25px;line-height:1.25;text-align:center}
+#scPause.find .pmed{width:118px;height:118px;top:-66px;margin-left:-59px;border-color:#8fd0ff;background:radial-gradient(circle at 50% 40%,#3b6fd0,#13235a 75%);animation:findGlow 1.3s ease-in-out infinite}
+@keyframes findGlow{0%,100%{box-shadow:0 0 0 3px rgba(10,12,30,.6),0 0 18px 2px rgba(90,170,255,.55)}50%{box-shadow:0 0 0 3px rgba(10,12,30,.6),0 0 48px 14px rgba(120,195,255,.95)}}
 .pttl{display:flex;align-items:center;justify-content:center;gap:34px}
 .pdash{display:block;width:96px;height:5px;border-radius:5px;background:linear-gradient(90deg,transparent,#f0bd4f)}
 .pdash.r{background:linear-gradient(90deg,#f0bd4f,transparent)}
@@ -1305,7 +1314,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.80" data-en="Prototype v4.80">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.81" data-en="Prototype v4.81">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -1378,8 +1387,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
 
   <section class="screen" id="scPause" hidden>
     <div class="card">
-      <i class="pcl l"></i><i class="pcl r"></i><div class="pmed"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.2" y="5" width="4" height="14" rx="1.6"/><rect x="13.8" y="5" width="4" height="14" rx="1.6"/></svg></div>
-      <div class="pttl"><i class="pdash"></i><div class="h2" data-tr="Duraklatıldı" data-en="Paused">Duraklatıldı</div><i class="pdash r"></i></div>
+      <i class="pcl l"></i><i class="pcl r"></i><div class="pmed"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.2" y="5" width="4" height="14" rx="1.6"/><rect x="13.8" y="5" width="4" height="14" rx="1.6"/></svg><canvas id="findStar" width="220" height="220"></canvas></div>
+      <div class="pttl"><i class="pdash"></i><div class="h2" data-tr="Duraklatıldı" data-en="Paused">Duraklatıldı</div><div class="h2 ftl" data-tr="Bölgede özel bir ninja yıldızı buldun!" data-en="You found a special ninja star in this zone!">Bölgede özel bir ninja yıldızı buldun!</div><i class="pdash r"></i></div>
       <div class="pause-requirements"><div id="pauseStars" class="pause-stars" aria-live="polite"></div><div id="pauseBonus" class="pause-stars" aria-live="polite"></div></div>
       <button class="btn primary mbtn" id="resumeBtn"><i class="bi" aria-hidden="true"><svg aria-hidden="true" viewBox='0 0 24 24'><path d='M7 4.2v15.6L20 12z' fill='currentColor' stroke='currentColor' stroke-width='1.6' stroke-linejoin='round'/></svg></i><span class="bl" data-tr="DEVAM" data-en="RESUME">DEVAM</span></button>
       <div class="pause-actions"><button class="btn mbtn" id="quitBtn"><i class="bi" aria-hidden="true"><svg aria-hidden="true" viewBox='0 0 24 24'><path d='M3.5 11.2 12 4l8.5 7.2M6 9.4V20h4.4v-5.6h3.2V20H18V9.4' fill='none' stroke='currentColor' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/></svg></i><span class="bl" data-tr="Ana Menü" data-en="Main Menu">Ana Menü</span></button><button class="btn mbtn" id="pauseRestartBtn"><i class="bi" aria-hidden="true"><svg aria-hidden="true" viewBox='0 0 24 24'><path d='M5.2 12a6.8 6.8 0 1 0 2-4.8' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round'/><path d='M4 3.6v4.8h4.8' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg></i><span class="bl" data-tr="Yeniden Başla" data-en="Restart">Yeniden Başla</span></button></div>
@@ -1717,7 +1726,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     ];
     const W3 = (() => {
         const MAT = {
-            spg: { c: [255, 210, 70], e: 0.85 }, spd: { c: [236, 150, 34], e: 0.72 },
+            spg: { c: [96, 178, 255], e: 0.85 }, spd: { c: [34, 96, 214], e: 0.72 },
             steel: { c: [198, 206, 218], m: 1 }, dark: { c: [46, 50, 60], m: 1 }, obs: { c: [30, 26, 52], m: 1, s: 90 }, gold: { c: [216, 170, 54], m: 1, s: 30 },
             wood: { c: [128, 78, 36] }, birch: { c: [224, 196, 150] }, leather: { c: [112, 66, 30] }, black: { c: [36, 36, 42] }, orange: { c: [230, 112, 40] },
             red: { c: [180, 36, 30] }, wine: { c: [112, 22, 44] }, navy: { c: [32, 32, 66] }, cord: { c: [66, 58, 48] }, white: { c: [236, 236, 240] },
@@ -1881,7 +1890,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 case "yildiz": star(P, 4, 21, 6.5, 1.1); star3 = true; break;
                 case "yildiz6": star(P, 6, 21, 9, 1.1); star3 = true; break;
                 case "yildiz8": star(P, 8, 20, 10, 1.1); star3 = true; break;
-                case "yildizOz": star(P, 8, 22, 9.5, 1.3, "spg", "spd"); star3 = true; break;
+                case "yildizOz": star(P, 4, 21, 6.5, 1.1, "spg", "spd"); star3 = true; break;
                 case "obsidyen":
                     blade(P, { y0: 3, y1: 23, w: [[0, 4.6], [0.45, 6.5], [1, 0]], th: 1.5, mat: "obs" });
                     cyl(P, { y0: -16, y1: 3, rx: 3.6, k: 0.9, m: "leather" });
@@ -2117,6 +2126,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         return {
             reset() { if (io) list.forEach(it => io.unobserve(it.cvs)); list.length = 0; },
             still(cvs, id) { return draw(cvs, id, 0.5, true); },
+            frame(cvs, id, t) { return draw(cvs, id, t, true); },
             add(cvs, id, ph, noSh) {
                 let it = list.find(x => x.cvs === cvs);
                 if (it) {
@@ -7661,20 +7671,37 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         for (const c of G.chests || []) {
             if (c.open > 0)
                 c.open += dt;
-            if (!c.open && P.x + P.w > c.x - 4 && P.x < c.x + 40 && P.y + P.h > c.y - 170 && P.y < c.y) {
+            if (c.open > 0.85 && !c.shown) {
+                c.shown = true;
+                showFind();
+                return;
+            }
+            if (!c.open && P.ground && Math.abs(P.y + P.h - c.y) < 6 && P.x + P.w > c.x - 4 && P.x < c.x + 40) {
                 c.open = 0.001;
                 c.got = true;
                 if (!save.wOwned.includes(SP_STAR)) {
                     save.wOwned.push(SP_STAR);
                     persist();
                 }
-                burst(G, c.x + 18, c.y - 18, "#ffd34d", 22, 220);
-                addText(c.x + 18, c.y - 70, TRX("\u00D6zel Ninja Y\u0131ld\u0131z\u0131!", "Special Ninja Star!"), "#ffd34d");
+                burst(G, c.x + 18, c.y - 18, "#8fd0ff", 22, 220);
                 beep(880, 0.12, "triangle", 0.05, 400);
                 setTimeout(() => beep(1320, 0.14, "triangle", 0.05, 500), 110);
                 setTimeout(() => beep(1760, 0.2, "triangle", 0.05, 600), 230);
             }
         }
+    }
+    function showFind() {
+        const sc = $("scPause"), cv = $("findStar");
+        sc.classList.add("find");
+        show("pause");
+        const t0 = performance.now();
+        const loop = ts => {
+            if (sc.hidden || !sc.classList.contains("find"))
+                return;
+            W3.frame(cv, "yildizOz", (ts - t0) / 1000 * 1.4);
+            requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
     }
     function drawChests(S, cam) {
         for (const c of S.chests || []) {
@@ -7727,8 +7754,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                     const sy = y - h - 10 - 46 * (1 - (1 - rise) * (1 - rise));
                     ctx.globalAlpha = fade * 0.55;
                     const gr = ctx.createRadialGradient(x + w / 2, sy, 2, x + w / 2, sy, 34);
-                    gr.addColorStop(0, "#fff6c8");
-                    gr.addColorStop(1, "rgba(255,214,90,0)");
+                    gr.addColorStop(0, "#e6f4ff");
+                    gr.addColorStop(1, "rgba(90,170,255,0)");
                     ctx.fillStyle = gr;
                     ctx.beginPath();
                     ctx.arc(x + w / 2, sy, 34, 0, 7);
@@ -7736,20 +7763,20 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                     ctx.globalAlpha = fade;
                     ctx.translate(x + w / 2, sy);
                     ctx.rotate(t * 7);
-                    ctx.fillStyle = "#ffd23f";
-                    ctx.strokeStyle = "#7a4a10";
+                    ctx.fillStyle = "#5fb2ff";
+                    ctx.strokeStyle = "#123a7a";
                     ctx.lineWidth = 1.6;
                     ctx.beginPath();
-                    for (let i = 0; i < 16; i++) {
-                        const a = i / 16 * Math.PI * 2, r = i % 2 ? 5 : 13;
+                    for (let i = 0; i < 8; i++) {
+                        const a = i / 8 * Math.PI * 2, r = i % 2 ? 4 : 14;
                         ctx[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r);
                     }
                     ctx.closePath();
                     ctx.fill();
                     ctx.stroke();
-                    ctx.fillStyle = "#b3262c";
+                    ctx.fillStyle = "#0d1a3a";
                     ctx.beginPath();
-                    ctx.arc(0, 0, 3, 0, 7);
+                    ctx.arc(0, 0, 2.6, 0, 7);
                     ctx.fill();
                 }
             }
@@ -8059,9 +8086,10 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         if (G && !G.mode)
             stat("pause");
         updatePauseStars();
+        $("scPause").classList.remove("find");
         show("pause");
     }
-    function resume() { show("play"); last = performance.now(); }
+    function resume() { $("scPause").classList.remove("find"); show("play"); last = performance.now(); }
     let contT = null;
     function contTimer() {
         clearInterval(contT);

@@ -1305,7 +1305,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.78" data-en="Prototype v4.78">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.79" data-en="Prototype v4.79">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -1657,6 +1657,19 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     const KNIFE_ST = { yildiz: [0.05, 1.15, 0], yildiz6: [0.06, 1.15, 0], yildiz8: [0.08, 1.1, 1], kunai: [0.2, 1.1, 1], obsidyen: [0.2, 1, 0], av: [0.3, 0.95, 0], kamp: [0.35, 0.9, 0], busch: [0.3, 0.95, 0], caki: [0.1, 1, 0], hancer: [0.25, 1, 1], itme: [0.15, 0.9, 0], kasatura: [0.3, 0.95, 0], sustali: [0.12, 1, 0], okc3s: [0.45, 0.85, 0], kabar: [0.36, 0.9, 1], minikabar: [0.2, 1, 0], asek: [0.3, 0.95, 0], fairbairn: [0.2, 1.05, 1], guardian: [0.15, 1, 0], karambit: [0.1, 1.05, 0], karambit2: [0.06, 1.1, 0] };
     const knifeSt = () => KNIFE_ST[save.wEq.knife];
     const knifeCd = k => 0.2 + 0.4 * (k ? k[0] : 0.25);
+    const W_REWARD = { "knife:yildiz8": 7 };
+    function grantRewards(note) {
+        const mz = (save.st && save.st.maxZone) || 1;
+        let got = false;
+        for (const key in W_REWARD)
+            if (mz > W_REWARD[key] && !save.wOwned.includes(key)) {
+                save.wOwned.push(key);
+                if (note)
+                    save.notifs.push("gift:" + key);
+                got = true;
+            }
+        return got;
+    }
     let W_UNLOCK_C = null;
     const W_UNLOCK = () => {
         if (W_UNLOCK_C)
@@ -1664,7 +1677,9 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const m = (W_UNLOCK_C = {});
         const sw = SWORDS.slice().sort((a, b) => wPrice(a.id) - wPrice(b.id) || a.id.localeCompare(b.id));
         sw.forEach((k, i) => { m["sword:" + k.id] = i < 3 ? 1 : 3 + (i - 3) * 2; });
-        KNIVES.forEach((k, i) => { m["knife:" + k.id] = i < 3 ? 1 : 2 + (i - 3) * 2; });
+        KNIVES.filter(k => !W_REWARD["knife:" + k.id]).forEach((k, i) => { m["knife:" + k.id] = i < 3 ? 1 : 2 + (i - 3) * 2; });
+        for (const key in W_REWARD)
+            m[key] = W_REWARD[key] + 1;
         return m;
     };
     const wNeed = key => W_UNLOCK()[key] || 1;
@@ -2930,6 +2945,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     function zoneStarGoals(z) {
         if (z === 1)
             return [{ k: "coins", n: 65 }, { k: "typeMethod", t: "sword", m: "slide", n: 3 }, { k: "ordered", n: 0, a: "sword", b: "stomp" }];
+        if (z === 15)
+            return [{ k: "quakeAir", n: 3 }, { k: "saiSpear", n: 1 }, { k: "y8Archer", n: 3 }];
         if (z === 14)
             return [{ k: "noGold", n: 0 }, { k: "knifeRule", n: 0 }, { k: "bareKnife", n: 0 }];
         if (z === 13)
@@ -2986,6 +3003,9 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             case "glideKnife": return TRX("Para\u015F\u00FCtle s\u00FCz\u00FClürken b\u0131\u00E7ak kullanarak " + g.n + " ya\u011Fmac\u0131 \u00F6ld\u00FCr", "Kill " + g.n + " raiders with the knife while gliding on the parachute");
             case "noSwing": return TRX("K\u0131l\u0131\u00E7 kullanmadan b\u00F6l\u00FCm\u00FC tamamla", "Finish the zone without sword kills or deflecting arrows");
             case "knifeOnly": return TRX("Yoldaki ek b\u0131\u00E7aklar\u0131 toplay\u0131p sadece onlar\u0131 kullanarak b\u00FCt\u00FCn ya\u011Fmac\u0131lar\u0131 \u00F6ld\u00FCr", "Collect the spare knives on the road and use only them to defeat every raider");
+            case "quakeAir": return TRX("Yer titremeye ba\u015Flad\u0131\u011F\u0131 s\u0131rada havada kal", "Be in the air when the ground starts shaking");
+            case "saiSpear": return TRX("M\u0131zrak\u00E7\u0131n\u0131n m\u0131zra\u011F\u0131n\u0131 Sai ile k\u0131r", "Break the Spearman's spear with the Sai");
+            case "y8Archer": return TRX("7. b\u00F6lgede kazand\u0131\u011F\u0131n \u00F6zel ninja y\u0131ld\u0131z\u0131 ile " + g.n + " ok\u00E7u \u00F6ld\u00FCr", "Defeat " + g.n + " archers with the special ninja star you earned in zone 7");
             case "noGold": return TRX("Hi\u00E7 alt\u0131n toplama", "Don't collect any gold");
             case "knifeRule": return TRX("D\u00FC\u015Fmanlar sadece b\u0131\u00E7ak ile zarar g\u00F6r\u00FCr", "Enemies only take damage from knives");
             case "bareKnife": return TRX("Z\u0131rh\u0131n ve k\u0131l\u0131c\u0131n olmadan sadece b\u0131\u00E7aklar\u0131nla b\u00F6lgeyi ba\u015Far\u0131yla bitir", "Finish the zone with only your knives, without armor or sword");
@@ -3114,6 +3134,14 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 const need = st.eSB || 0, other = (st.swordK || 0) + (st.slideK || 0) + (st.stompK || 0);
                 ok = finished && need > 0 && (st.knifeK || 0) >= need && !other;
                 progress = ok ? DONE : (other ? FAIL : (st.knifeK || 0) + "/" + need);
+                break;
+            }
+            case "quakeAir":
+            case "saiSpear":
+            case "y8Archer": {
+                const c = st[g.k === "quakeAir" ? "quakeAir" : g.k === "saiSpear" ? "saiSpear" : "y8Arch"] || 0;
+                ok = c >= g.n;
+                progress = ok ? DONE : Math.min(c, g.n) + "/" + g.n;
                 break;
             }
             case "noGold": {
@@ -3750,6 +3778,38 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         ctx.lineTo(cx + cw - 3, top - 27);
         ctx.fill();
     }
+    function ensureGoalTypes(z, e0) {
+        if (G.mode)
+            return;
+        const goals = zoneStarGoals(z), st = zst(z), need = [];
+        if (goals.some(g => g.k === "saiSpear"))
+            need.push(["javelin", 3]);
+        if (goals.some(g => g.k === "y8Archer"))
+            need.push(["archer", 5]);
+        if (!need.length)
+            return;
+        const fresh = G.enemies.slice(e0), safe = e => !G.beams.some(b => Math.abs(e.x - b.x) < 230);
+        st.gtN = st.gtN || {};
+        for (const [t, n] of need)
+            st.gtN[t] = (st.gtN[t] || 0) + fresh.filter(e => e.type === t).length;
+        for (const [t, n] of need) {
+            if (st.gtN[t] >= n)
+                continue;
+            const enemy = fresh.find(e => ["sword", "spear"].includes(e.type) && !e.gt && safe(e));
+            if (!enemy)
+                continue;
+            const d = EDEF[t];
+            enemy.gt = 1;
+            enemy.type = t;
+            enemy.w = d.w;
+            enemy.h = d.h;
+            enemy.vx = -rand(d.v[0], d.v[1]);
+            enemy.state = "walk";
+            enemy.msg = d.msg;
+            enemy.cd = 1;
+            st.gtN[t]++;
+        }
+    }
     function ensureStarArchers(z, e0) {
         if (G.mode)
             return;
@@ -3792,6 +3852,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             try {
                 ensureTask(z, e0, p0, o0, cl0, d0);
                 ensureStarArchers(z, e0);
+                ensureGoalTypes(z, e0);
             }
             catch (err) { }
             clearAnimalsNearEnemies(a0);
@@ -5455,6 +5516,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 taskEvent("parry");
                 if (a.castle && !G.mode)
                     zst(G.zone).castleParry = (zst(G.zone).castleParry || 0) + 1;
+                if (a.sp && !G.mode && save.wEq.sword === "sai")
+                    zst(G.zone).saiSpear = (zst(G.zone).saiSpear || 0) + 1;
                 continue;
             }
             if (a.x > px1 && a.x < px2 && a.y > py1 && a.y < py2) {
@@ -5559,9 +5622,12 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                         addText(e.x + e.w / 2, e.y - e.h - 8, TRX("BI\u00C7AK \u0130\u015ELEMEZ", "KNIFE HAS NO EFFECT"), "#ffffff");
                     }
                     else {
+                        const wasArcher = e.type === "archer" || e.type === "tower";
                         kill(e, "knife");
                         if (k.air && !e.alive && !G.mode && e.z != null)
                             zst(e.z).airKnifeK = (zst(e.z).airKnifeK || 0) + 1;
+                        if (wasArcher && k.kid === "yildiz8" && !e.alive && !G.mode && e.z != null)
+                            zst(e.z).y8Arch = (zst(e.z).y8Arch || 0) + 1;
                     }
                     break;
                 }
@@ -6683,7 +6749,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             statMax("ammo0", 1);
         G.zThrow = (G.zThrow || 0) + 1;
         const kf = G.arena && P.face < 0;
-        G.knives.push({ x: kf ? P.x - 6 : P.x + P.w, y: P.y + P.h - (P.slide > 0 && P.ground ? 9 : 19), vx: kf ? -620 * (ks ? ks[1] : 1) : (G.arena ? 620 : G.speed + 640) * (ks ? ks[1] : 1), pierce: !!(ks && ks[2]), air: !P.ground });
+        G.knives.push({ x: kf ? P.x - 6 : P.x + P.w, y: P.y + P.h - (P.slide > 0 && P.ground ? 9 : 19), vx: kf ? -620 * (ks ? ks[1] : 1) : (G.arena ? 620 : G.speed + 640) * (ks ? ks[1] : 1), pierce: !!(ks && ks[2]), air: !P.ground, kid: save.wEq.knife || "yildiz" });
         playFx("throw");
         setHud();
     }
@@ -7589,6 +7655,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             G.quakeK = 0.12 + 0.88 * u * u;
             if (!G.qRumble) {
                 G.qRumble = 1;
+                if (!P.ground)
+                    zst(G.zone).quakeAir = (zst(G.zone).quakeAir || 0) + 1;
                 beep(55, QUAKE_RAMP, "sawtooth", 0.035, 25);
             }
         }
@@ -7742,8 +7810,9 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             statMax("maxZone", g.zone);
             if (g.zone > mz0 && !save.creator) {
                 for (const [key, need] of Object.entries(W_UNLOCK()))
-                    if (need > mz0 && need <= g.zone && !save.wOwned.includes(key))
+                    if (need > mz0 && need <= g.zone && !save.wOwned.includes(key) && !W_REWARD[key])
                         save.notifs.push("open:" + key);
+                grantRewards(true);
                 refreshNotif();
             }
         }
@@ -8291,7 +8360,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             const tg = document.createElement("span");
             tg.className = "wtag lkt";
             tg.innerHTML = "<svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\"><path d=\"M7 10V7a5 5 0 0 1 10 0v3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><rect x=\"4\" y=\"10\" width=\"16\" height=\"12\" rx=\"3\" fill=\"currentColor\"/></svg><span></span>";
-            tg.lastChild.textContent = TRX("B\u00F6lge " + wNeed(key), "Zone " + wNeed(key));
+            tg.lastChild.textContent = W_REWARD[key] ? TRX("B\u00F6lge " + W_REWARD[key] + " \u00F6d\u00FCl\u00FC", "Zone " + W_REWARD[key] + " reward") : TRX("B\u00F6lge " + wNeed(key), "Zone " + wNeed(key));
             act.appendChild(tg);
             b.onclick = () => buyPop(k.name, 0, cv => W3.add(cv, k.id, 0.6, true), () => { }, [tg.innerHTML, "lkb"], undefined, kind === "sword" ? swordLines(k.id) : knifeLines(k.id));
             return;
@@ -8401,7 +8470,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const ch = (a[3] && a[3].ch) || a[0];
         return "i-" + (ACH_IC_O[ch] || ACH_IC[achGroup(ch)] || "medal");
     }
-    const GOAL_IC = { noGold: "xoff", knifeRule: "shuriken", bareKnife: "robe", knifeOnlyAll: "shuriken", arrowJump: "target", airKnife: "shuriken", arrowDodge: "target", kickN: "leap", stompKickOnly: "leap", noHouse: "house", katanaOnly: "swords", gateFlip: "leap", maxKills: "raider", noSage: "scroll", exactGold: "coins", coins: "coins", enemies: "swords", combo: "claw", scrolls: "scroll", starKill: "shuriken", knifeOnly: "shuriken", noKnife: "shuriken", glideKnife: "chute", glideStomp: "chute", gateGlide: "chute", noJump: "leap", slideRun: "leap", clean: "shield", noDeath: "shield", parry: "shield", knockout: "raider", noKill: "raider", noWeaponKill: "raider", oneMethod: "raider", bossSword: "crown", fast: "clock", fastPair: "clock" };
+    const GOAL_IC = { quakeAir: "leap", saiSpear: "swords", y8Archer: "shuriken", noGold: "xoff", knifeRule: "shuriken", bareKnife: "robe", knifeOnlyAll: "shuriken", arrowJump: "target", airKnife: "shuriken", arrowDodge: "target", kickN: "leap", stompKickOnly: "leap", noHouse: "house", katanaOnly: "swords", gateFlip: "leap", maxKills: "raider", noSage: "scroll", exactGold: "coins", coins: "coins", enemies: "swords", combo: "claw", scrolls: "scroll", starKill: "shuriken", knifeOnly: "shuriken", noKnife: "shuriken", glideKnife: "chute", glideStomp: "chute", gateGlide: "chute", noJump: "leap", slideRun: "leap", clean: "shield", noDeath: "shield", parry: "shield", knockout: "raider", noKill: "raider", noWeaponKill: "raider", oneMethod: "raider", bossSword: "crown", fast: "clock", fastPair: "clock" };
     const TASK_IC = { castleParry: "target", camoCap: "raider", slideOnly: "leap", fast: "clock", flight: "chute", novase: "vase", noRoof: "house", typeSet: "swords", chain: "claw" };
     const TASK_EV_IC = { scroll: "scroll", superhop: "leap", rope: "leap", grab: "leap", vase: "vase", stand: "house", parry: "shield" };
     const goalIcon = g => "i-" + ((g && GOAL_IC[g.k]) || "swords");
@@ -8732,11 +8801,11 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     }
     catch (e) { } };
     function notifText(key) {
-        const op = key.startsWith("open:");
-        if (op)
+        const op = key.startsWith("open:"), gf = key.startsWith("gift:");
+        if (op || gf)
             key = key.slice(5);
         const [kd, id] = key.split(":"), it = (kd === "sword" ? SWORDS : KNIVES).find(x => x.id === id);
-        return (it ? it.name : id) + (op ? TRX(" a\u00E7\u0131ld\u0131", " unlocked") : TRX(" haz\u0131r", " is ready"));
+        return (it ? it.name : id) + (gf ? TRX(" kazand\u0131n", " earned") : op ? TRX(" a\u00E7\u0131ld\u0131", " unlocked") : TRX(" haz\u0131r", " is ready"));
     }
     function refreshNotif() {
         const d = $("notifDot"), n = save.notifs.length;
@@ -16007,6 +16076,11 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         }
     }
     applyLang();
+    try {
+        if (grantRewards(true))
+            persist();
+    }
+    catch (err) { }
     resize();
     refreshMenu();
     applyLayout();

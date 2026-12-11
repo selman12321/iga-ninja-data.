@@ -1305,7 +1305,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.77" data-en="Prototype v4.77">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.78" data-en="Prototype v4.78">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -4645,6 +4645,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             }
             if (leftHeld)
                 G.anyBack = 1;
+            quakeUpdate(dt);
             {
                 const gst = zst(G.zone);
                 if (save.wEq.sword)
@@ -4722,7 +4723,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                     P.y = 40;
                 }
                 else {
-                    die(TRX("Geride kald\u0131n! Ekrandan \u00E7\u0131kt\u0131n.", "You fell behind and went off-screen!"), true, false, "behind");
+                    die(P.quakeDown ? TRX("Deprem seni yere serdi!", "The earthquake knocked you down!") : TRX("Geride kald\u0131n! Ekrandan \u00E7\u0131kt\u0131n.", "You fell behind and went off-screen!"), true, false, "behind");
                     return;
                 }
             }
@@ -4877,6 +4878,10 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 vx = Math.max(vx, G.speed * 1.2);
             else if (P.slide > 0)
                 vx = Math.max(vx, G.speed * 1.12);
+            if (P.quakeDown) {
+                P.quakeDown += dt;
+                vx = Math.max(0, 90 - P.quakeDown * 300);
+            }
             if (P.hkFling > 0) {
                 if (P.ground)
                     P.hkFling = 0;
@@ -5273,7 +5278,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const px1 = P.x + 3, px2 = P.x + P.w - 3, py1 = P.y + (sliding ? 16 : 3), py2 = P.y + P.h;
         updateAnimals(dt);
         for (const b of G.beams) {
-            if (px2 > b.x + 2 && px1 < b.x + b.w - 2 && py1 < b.bottom && py2 > b.top) {
+            if (!P.quakeDown && px2 > b.x + 2 && px1 < b.x + b.w - 2 && py1 < b.bottom && py2 > b.top) {
                 die(TRX("Kiri\u015Fe \u00E7arpt\u0131n! \u2193 ile kay.", "You hit a beam! Slide with \u2193."));
                 if (G.dead)
                     return;
@@ -5631,6 +5636,10 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             const excess = P.x - G.cam - targetOffset;
             if (excess > 0)
                 G.cam += Math.min(excess, G.speed * dt * 0.8);
+        }
+        if (!G.arena && P.x + P.w < G.cam - 2 && P.quakeDown) {
+            die(TRX("Deprem seni yere serdi!", "The earthquake knocked you down!"), true, false, "behind");
+            return;
         }
         if (!G.arena && P.x + P.w < G.cam - 2) {
             if (save.creator) {
@@ -6511,7 +6520,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         return best;
     }
     function kick() {
-        if (state !== "play" || G.dead)
+        if (state !== "play" || G.dead || G.player.quakeDown)
             return false;
         const P = G.player, e = kickTarget();
         if (!e)
@@ -6574,7 +6583,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         stat("bflip");
     }
     function jump() {
-        if (state !== "play" || G.dead || G.player.bossLaunch || G.player.bossGrab)
+        if (state !== "play" || G.dead || G.player.bossLaunch || G.player.bossGrab || G.player.quakeDown)
             return;
         if (G.player.hkMode === "swing") {
             hookRelease(false);
@@ -6629,7 +6638,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         }
     }
     function slide() {
-        if (state !== "play" || G.dead || G.player.bossLaunch || G.player.bossGrab)
+        if (state !== "play" || G.dead || G.player.bossLaunch || G.player.bossGrab || G.player.quakeDown)
             return;
         const P = G.player;
         if (P.ground) {
@@ -6651,7 +6660,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     }
     const MAXAMMO = 8;
     function throwKnife() {
-        if (state !== "play" || G.dead || G.player.bossLaunch || G.player.bossGrab)
+        if (state !== "play" || G.dead || G.player.bossLaunch || G.player.bossGrab || G.player.quakeDown)
             return;
         const P = G.player;
         if (P.throwCd > 0)
@@ -6680,7 +6689,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     }
     function pulseSlot(empty) { const el = $("knifeSlot"); el.classList.remove("pulse", "empty"); void el.offsetWidth; el.classList.add(empty ? "empty" : "pulse"); }
     function attack() {
-        if (state !== "play" || G.dead || G.player.bossLaunch || G.player.bossGrab)
+        if (state !== "play" || G.dead || G.player.bossLaunch || G.player.bossGrab || G.player.quakeDown)
             return;
         if (G.mode === "bicak") {
             const P = G.player;
@@ -7559,8 +7568,56 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         else
             gameOver();
     }
+    const QUAKE_ZONE = { 15: 1 }, QUAKE_EVERY = 10, QUAKE_RAMP = 1.7, QUAKE_WIN = 0.16;
+    function quakePhase() {
+        const s = G.qClock || 0, next = Math.ceil((s + 1e-6) / QUAKE_EVERY) * QUAKE_EVERY, since = s - (next - QUAKE_EVERY);
+        return { toPeak: next - s, since: s >= QUAKE_EVERY ? since : 99 };
+    }
+    function quakeUpdate(dt) {
+        const P = G.player;
+        if (G.qZone !== G.zone) {
+            G.qZone = G.zone;
+            G.qClock = 0;
+        }
+        G.quakeK = 0;
+        if (!QUAKE_ZONE[G.zone] || G.arena)
+            return;
+        G.qClock = (G.qClock || 0) + dt;
+        const q = quakePhase();
+        if (q.toPeak < QUAKE_RAMP) {
+            const u = 1 - q.toPeak / QUAKE_RAMP;
+            G.quakeK = 0.12 + 0.88 * u * u;
+            if (!G.qRumble) {
+                G.qRumble = 1;
+                beep(55, QUAKE_RAMP, "sawtooth", 0.035, 25);
+            }
+        }
+        else if (q.since < 0.6) {
+            G.quakeK = q.since < QUAKE_WIN ? 1 : 1 - (q.since - QUAKE_WIN) / (0.6 - QUAKE_WIN);
+            if (G.qBoom !== Math.round(G.qClock - q.since)) {
+                G.qBoom = Math.round(G.qClock - q.since);
+                G.qRumble = 0;
+                beep(42, 0.45, "square", 0.06, -20);
+                for (let i = 0; i < 6; i++)
+                    burst(G, G.cam + rand(40, W - 40), surfaceAt(G.cam + W / 2, P.y - 40) - 2, "#c9a56b", 6, 120);
+            }
+            if (q.since < QUAKE_WIN && P.ground && !P.quakeDown && !(autoDemo.enabled) && !save.creator) {
+                P.quakeDown = 0.001;
+                P.atk = 0;
+                P.slide = 0;
+                P.kick = 0;
+                P.bflip = 0;
+                burst(G, P.x + P.w / 2, P.y + P.h - 2, "#c9a56b", 12, 140);
+                beep(180, 0.2, "triangle", 0.05, -90);
+            }
+        }
+        if (G.quakeK > 0)
+            G.shake = Math.max(G.shake, 1.5 + 11 * G.quakeK);
+    }
     function respawn() {
         const P = G.player, deathX = P.x;
+        P.quakeDown = 0;
+        G.qClock = 0;
         P.hk = null;
         P.hkMode = null;
         P.hkAng = 0;
@@ -9500,6 +9557,10 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     function getPoseBase(P, still) {
         if (still)
             return { hip: [0, -20], lean: 0.05, legs: [[-0.12, 0.15], [0.2, 0.3]], arms: [[-0.2, 0.5], [0.35, 0.9]] };
+        if (P.quakeDown) {
+            const k = Math.min(1, P.quakeDown / 0.3), w = P.quakeDown > 0.3 ? Math.sin(T * 9) * 0.12 : 0;
+            return { hip: [0, -20 + 2 * k], lean: -0.25 * k, legs: [[0.35 * k, 0.5 * k], [0.75 * k + w, 0.25 * k]], arms: [[2.2 * k - w, 0.5], [1.6 * k + w, 0.9]] };
+        }
         if (P.roll > 0)
             return { hip: [0, -13], lean: 0.55, legs: [[1.05, 2.1], [1.35, 2.4]], arms: [[0.7, 2.2], [1.05, 2.3]] };
         if (P.kick > 0 && !(P.kickTgt && !P.kickExt)) {
@@ -9683,7 +9744,12 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         c.scale(P.h / 40, P.h / 40);
         if (P.face < 0)
             c.scale(-1, 1);
-        if (P.roll > 0) {
+        if (P.quakeDown) {
+            const k = Math.min(1, P.quakeDown / 0.3), e = 1 - (1 - k) * (1 - k);
+            c.translate(-6 * e, -5 * e);
+            c.rotate(-e * Math.PI / 2);
+        }
+        else if (P.roll > 0) {
             c.translate(0, -13);
             c.rotate((1 - P.roll / 0.42) * Math.PI * 2);
             c.translate(0, 13);
@@ -15702,6 +15768,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             last = performance.now();
             return;
         }
+        if (state === "play" && G.player && QUAKE_ZONE[G.zone] && !G.arena && !G.mode && quakePhase().toPeak < 0.1 && G.player.ground)
+            jump();
         if (state !== "play" || G.dead)
             return;
         if (G.t + 0.1 < autoDemo.lastGameT) {

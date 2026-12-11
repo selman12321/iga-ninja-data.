@@ -1324,7 +1324,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.87" data-en="Prototype v4.87">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.88" data-en="Prototype v4.88">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -5719,7 +5719,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 G.ladder = { t: 0, L: a.lvl };
                 if (!G.mode) {
                     saveZoneStars(G.zone, zoneStars(G.zone));
-                    save.check = { zone: G.zone, x: a.x0 - 700, y: a.y, t: G.t, boss: true };
+                    if (!save.check || G.zone >= save.check.zone)
+                        save.check = { zone: G.zone, x: a.x0 - 700, y: a.y, t: G.t, boss: true };
                     persist();
                 }
                 G.bossT0 = G.t;
@@ -8735,7 +8736,14 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         r.addEventListener("pointercancel", rel);
         r.addEventListener("change", rel);
     }
-    $("againBtn").onclick = () => restartRun(G ? G.mode : null);
+    $("againBtn").onclick = () => {
+        if (G && !G.mode && save.check && G.zone < save.check.zone) {
+            knifeIcon();
+            startCheckpoint(G.zone > 1 ? { zone: G.zone, x: G.zStart, y: G.zY || GROUND, t: G.zT || 0 } : { zone: 1 });
+            return;
+        }
+        restartRun(G ? G.mode : null);
+    };
     $("lootBtn").onclick = () => show("loot");
     let mapFrom = "menu";
     $("mapOpenBtn").onclick = () => { mapFrom = "menu"; show("map"); };

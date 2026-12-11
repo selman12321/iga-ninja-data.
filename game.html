@@ -999,6 +999,9 @@ body.portrait #hud #pauseBtn{left:206px}
 #scPause.find .ftl{display:block}
 #scPause.find .pttl>.h2:not(.ftl),#scPause.find .pmed svg,#scPause.find .pause-requirements,#scPause.find .pause-actions{display:none}
 #scPause.find #findStar{display:block}
+@keyframes zfSpin{to{transform:rotate(360deg)}}
+.zrow.zfind{background:linear-gradient(180deg,#2a5bc0,#183a8a);border-color:#8fd0ff;animation:findGlow 1.3s ease-in-out infinite}
+.zrow.zfind canvas{width:3.1em;height:3.1em;margin:-1em -.35em;animation:zfSpin 2.4s linear infinite;filter:drop-shadow(0 0 6px rgba(150,210,255,.95))}
 #scPause.find .card{width:min(340px,86vw)!important;max-width:none;padding:62px 18px 16px!important;display:flex;flex-direction:column;align-items:center;gap:10px}
 #scPause.find .ftl{font-size:19px;line-height:1.25;text-align:center}
 #scPause.find .pttl .pdash{display:none}
@@ -1319,7 +1322,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.83" data-en="Prototype v4.83">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.84" data-en="Prototype v4.84">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -7676,16 +7679,11 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         for (const c of G.chests || []) {
             if (c.open > 0)
                 c.open += dt;
-            if (c.open > 0.85 && !c.shown) {
-                c.shown = true;
-                if (!autoDemo.enabled) {
-                    showFind();
-                    return;
-                }
-            }
+
             if (!c.open && P.ground && Math.abs(P.y + P.h - c.y) < 6 && P.x + P.w > c.x - 4 && P.x < c.x + 40) {
                 c.open = 0.001;
                 c.got = true;
+                G.foundSp = G.zone;
                 if (!save.wOwned.includes(SP_STAR)) {
                     save.wOwned.push(SP_STAR);
                     persist();
@@ -8031,6 +8029,44 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 d.querySelector(".zl span").textContent = txt;
                 d.querySelector(".zp").textContent = prog;
                 $("zStarList").appendChild(d);
+            }
+            if (!G.mode && G.foundSp === prev) {
+                G.foundSp = 0;
+                const d = document.createElement("div");
+                d.className = "zrow zfind";
+                d.innerHTML = "<canvas width=\"120\" height=\"120\"></canvas><span class=\"zl\"><span></span></span><b class=\"zp\"></b>";
+                d.querySelector(".zl span").textContent = TRX("B\u00F6lgede \u00F6zel bir ninja y\u0131ld\u0131z\u0131 buldun!", "You found a special ninja star in this zone!");
+                $("zStarList").appendChild(d);
+                {
+                    const x = d.querySelector("canvas").getContext("2d");
+                    x.translate(60, 60);
+                    x.fillStyle = "#6cbcff";
+                    x.strokeStyle = "#0e2c66";
+                    x.lineWidth = 6;
+                    x.lineJoin = "round";
+                    x.beginPath();
+                    for (let i = 0; i < 8; i++) {
+                        const a = i / 8 * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 13 : 50;
+                        x[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r);
+                    }
+                    x.closePath();
+                    x.fill();
+                    x.stroke();
+                    x.fillStyle = "#c9e8ff";
+                    for (let i = 0; i < 4; i++) {
+                        const a = i / 4 * Math.PI * 2 - Math.PI / 2, b = a + Math.PI / 4;
+                        x.beginPath();
+                        x.moveTo(0, 0);
+                        x.lineTo(Math.cos(a) * 46, Math.sin(a) * 46);
+                        x.lineTo(Math.cos(b) * 12, Math.sin(b) * 12);
+                        x.closePath();
+                        x.fill();
+                    }
+                    x.fillStyle = "#0b1a3d";
+                    x.beginPath();
+                    x.arc(0, 0, 8, 0, 7);
+                    x.fill();
+                }
             }
         }
         {

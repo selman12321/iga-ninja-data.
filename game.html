@@ -999,6 +999,8 @@ body.portrait #hud #pauseBtn{left:206px}
 #scPause.find .ftl{display:block}
 #scPause.find .pttl>.h2:not(.ftl),#scPause.find .pmed svg,#scPause.find .pause-requirements,#scPause.find .pause-actions{display:none}
 #scPause.find #findStar{display:block}
+#scPause.find #resumeBtn{display:none!important}
+#scPause.find .card{padding-bottom:22px!important}
 @keyframes zfSpin{to{transform:rotate(360deg)}}
 .zrow.zfind{background:linear-gradient(180deg,#2a5bc0,#183a8a);border-color:#8fd0ff;animation:findGlow 1.3s ease-in-out infinite}
 .zrow.zfind canvas{width:3.1em;height:3.1em;margin:-1em -.35em;animation:zfSpin 2.4s linear infinite;filter:drop-shadow(0 0 6px rgba(150,210,255,.95))}
@@ -1322,7 +1324,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.85" data-en="Prototype v4.85">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.86" data-en="Prototype v4.86">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -7701,6 +7703,11 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         show("pause");
         $("hud").hidden = true;
         $("devHud").hidden = true;
+        clearTimeout(showFind.tm);
+        showFind.tm = setTimeout(() => {
+            if (state === "pause" && sc.classList.contains("find"))
+                resume();
+        }, 3000);
         const t0 = performance.now();
         const loop = ts => {
             if (sc.hidden || !sc.classList.contains("find"))

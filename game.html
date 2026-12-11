@@ -1305,7 +1305,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.79" data-en="Prototype v4.79">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.80" data-en="Prototype v4.80">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -1654,10 +1654,13 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     const swordKg = () => { const w = swordSt(); return w ? w[0] : 0; };
     const swordCost = () => 7 * swordKg();
     const swordRegen = () => Math.max(6, 22 - 7 * swordKg());
-    const KNIFE_ST = { yildiz: [0.05, 1.15, 0], yildiz6: [0.06, 1.15, 0], yildiz8: [0.08, 1.1, 1], kunai: [0.2, 1.1, 1], obsidyen: [0.2, 1, 0], av: [0.3, 0.95, 0], kamp: [0.35, 0.9, 0], busch: [0.3, 0.95, 0], caki: [0.1, 1, 0], hancer: [0.25, 1, 1], itme: [0.15, 0.9, 0], kasatura: [0.3, 0.95, 0], sustali: [0.12, 1, 0], okc3s: [0.45, 0.85, 0], kabar: [0.36, 0.9, 1], minikabar: [0.2, 1, 0], asek: [0.3, 0.95, 0], fairbairn: [0.2, 1.05, 1], guardian: [0.15, 1, 0], karambit: [0.1, 1.05, 0], karambit2: [0.06, 1.1, 0] };
+    const KNIVES_SP = [{ id: "yildizOz", name: TRX("\u00D6zel Ninja Y\u0131ld\u0131z\u0131", "Special Ninja Star") }];
+    const KNIVES_ALL = KNIVES.concat(KNIVES_SP);
+    const SP_STAR = "knife:yildizOz", CHEST_ZONE = 7;
+    const KNIFE_ST = { yildizOz: [0.05, 1.25, 1], yildiz: [0.05, 1.15, 0], yildiz6: [0.06, 1.15, 0], yildiz8: [0.08, 1.1, 1], kunai: [0.2, 1.1, 1], obsidyen: [0.2, 1, 0], av: [0.3, 0.95, 0], kamp: [0.35, 0.9, 0], busch: [0.3, 0.95, 0], caki: [0.1, 1, 0], hancer: [0.25, 1, 1], itme: [0.15, 0.9, 0], kasatura: [0.3, 0.95, 0], sustali: [0.12, 1, 0], okc3s: [0.45, 0.85, 0], kabar: [0.36, 0.9, 1], minikabar: [0.2, 1, 0], asek: [0.3, 0.95, 0], fairbairn: [0.2, 1.05, 1], guardian: [0.15, 1, 0], karambit: [0.1, 1.05, 0], karambit2: [0.06, 1.1, 0] };
     const knifeSt = () => KNIFE_ST[save.wEq.knife];
     const knifeCd = k => 0.2 + 0.4 * (k ? k[0] : 0.25);
-    const W_REWARD = { "knife:yildiz8": 7 };
+    const W_REWARD = {};
     function grantRewards(note) {
         const mz = (save.st && save.st.maxZone) || 1;
         let got = false;
@@ -1677,9 +1680,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const m = (W_UNLOCK_C = {});
         const sw = SWORDS.slice().sort((a, b) => wPrice(a.id) - wPrice(b.id) || a.id.localeCompare(b.id));
         sw.forEach((k, i) => { m["sword:" + k.id] = i < 3 ? 1 : 3 + (i - 3) * 2; });
-        KNIVES.filter(k => !W_REWARD["knife:" + k.id]).forEach((k, i) => { m["knife:" + k.id] = i < 3 ? 1 : 2 + (i - 3) * 2; });
-        for (const key in W_REWARD)
-            m[key] = W_REWARD[key] + 1;
+        KNIVES.forEach((k, i) => { m["knife:" + k.id] = i < 3 ? 1 : 2 + (i - 3) * 2; });
         return m;
     };
     const wNeed = key => W_UNLOCK()[key] || 1;
@@ -1716,6 +1717,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     ];
     const W3 = (() => {
         const MAT = {
+            spg: { c: [255, 210, 70], e: 0.85 }, spd: { c: [236, 150, 34], e: 0.72 },
             steel: { c: [198, 206, 218], m: 1 }, dark: { c: [46, 50, 60], m: 1 }, obs: { c: [30, 26, 52], m: 1, s: 90 }, gold: { c: [216, 170, 54], m: 1, s: 30 },
             wood: { c: [128, 78, 36] }, birch: { c: [224, 196, 150] }, leather: { c: [112, 66, 30] }, black: { c: [36, 36, 42] }, orange: { c: [230, 112, 40] },
             red: { c: [180, 36, 30] }, wine: { c: [112, 22, 44] }, navy: { c: [32, 32, 66] }, cord: { c: [66, 58, 48] }, white: { c: [236, 236, 240] },
@@ -1795,7 +1797,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                     P.push({ v: [rings[i][k], rings[i][j], rings[i + 1][j], rings[i + 1][k]], m });
                 }
         };
-        const star = (P, n, R, r, th) => {
+        const star = (P, n, R, r, th, m1 = "steel", m2 = "dark") => {
             const tip = [], inn = [];
             for (let i = 0; i < n; i++) {
                 const a = i / n * 6.2832, b = (i + 0.5) / n * 6.2832;
@@ -1805,8 +1807,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             for (const z of [th, -th])
                 for (let i = 0; i < n; i++) {
                     const pr = inn[(i - 1 + n) % n];
-                    P.push({ v: [[0, 0, z], pr, tip[i]], m: "steel" });
-                    P.push({ v: [[0, 0, z], tip[i], inn[i]], m: "dark" });
+                    P.push({ v: [[0, 0, z], pr, tip[i]], m: m1 });
+                    P.push({ v: [[0, 0, z], tip[i], inn[i]], m: m2 });
                 }
             cyl(P, { y0: 0, y1: 0, rx: 3, m: "black", segs: 10 });
             const hole = (z) => P.push({ v: Array.from({ length: 10 }, (_, i) => [Math.cos(i / 10 * 6.2832) * 3, Math.sin(i / 10 * 6.2832) * 3, z]), m: "black", d: z > 0 ? 30 : -30 });
@@ -1879,6 +1881,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 case "yildiz": star(P, 4, 21, 6.5, 1.1); star3 = true; break;
                 case "yildiz6": star(P, 6, 21, 9, 1.1); star3 = true; break;
                 case "yildiz8": star(P, 8, 20, 10, 1.1); star3 = true; break;
+                case "yildizOz": star(P, 8, 22, 9.5, 1.3, "spg", "spd"); star3 = true; break;
                 case "obsidyen":
                     blade(P, { y0: 3, y1: 23, w: [[0, 4.6], [0.45, 6.5], [1, 0]], th: 1.5, mat: "obs" });
                     cyl(P, { y0: -16, y1: 3, rx: 3.6, k: 0.9, m: "leather" });
@@ -2040,7 +2043,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 }
                 else {
                     const sp2 = Math.pow(Math.max(0, o.n[0] * HV[0] + o.n[1] * HV[1] + o.n[2] * HV[2]), 22) * 40;
-                    col = m.c.map(v => Math.max(0, Math.min(255, v * (0.3 + 0.8 * d) + sp2)));
+                    col = m.c.map(v => Math.max(0, Math.min(255, v * ((m.e || 0.3) + 0.8 * d) + sp2)));
                 }
                 const css = "rgb(" + col.map(Math.round).join(",") + ")";
                 c.beginPath();
@@ -2783,7 +2786,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     const MENU = { cam: 0, plats: [{ x: -1000000, w: 2000000, y: GROUND }], enemies: [], coins: [], parts: [], houses: [], roofs: [], beams: [], ramps: [], knives: [], stam: 100, tired: false, camY: 0, kpick: [], props: [], signs: [], arrows: [], edaggers: [], texts: [], gates: [], ledges: [], structs: [], decor: [], animals: [], cloths: [], arenas: [], waves: [], player: makePlayer(), shake: 0 };
     function newGame(mode) {
         warmFx();
-        G = { t: 0, speed: 260, cam: 0, coinsGot: 0, scrapGot: 0, kills: 0, plats: [{ x: -300, w: 1000, y: GROUND }], enemies: [], coins: [], parts: [], houses: [], roofs: [], beams: [], ramps: [], knives: [], stam: 100, tired: false, camY: 0, kpick: [], props: [], signs: [], arrows: [], edaggers: [], texts: [], ammo: mode === "bicak" ? 8 : (save.kn || 0), ledges: [], structs: [], decor: [], animals: [], cloths: [], hookRings: [], hookWalls: [], towers: [], leapDone: {}, bars: 0, arenas: [], arenaMade: {}, waves: [], arena: null, boss: null, lives: 3, zone: 1, zC0: 0, zK0: 0, zT0: 0, gates: [], nextGateGen: ZL - 400, genZone: 1, genStart: 0, zStart: 0, mode: mode || null, combo: 0, lastKill: -9, air: 0, feathers: 0, inv: 0, grav: mode === "tuy" ? 1300 : 2200, player: makePlayer(), shake: 0, dead: false, deathT: 0, reason: "" };
+        G = { t: 0, speed: 260, cam: 0, coinsGot: 0, scrapGot: 0, kills: 0, plats: [{ x: -300, w: 1000, y: GROUND }], enemies: [], coins: [], parts: [], houses: [], roofs: [], beams: [], ramps: [], knives: [], stam: 100, tired: false, camY: 0, kpick: [], props: [], signs: [], arrows: [], edaggers: [], texts: [], ammo: mode === "bicak" ? 8 : (save.kn || 0), ledges: [], structs: [], decor: [], animals: [], cloths: [], hookRings: [], hookWalls: [], towers: [], chests: [], leapDone: {}, bars: 0, arenas: [], arenaMade: {}, waves: [], arena: null, boss: null, lives: 3, zone: 1, zC0: 0, zK0: 0, zT0: 0, gates: [], nextGateGen: ZL - 400, genZone: 1, genStart: 0, zStart: 0, mode: mode || null, combo: 0, lastKill: -9, air: 0, feathers: 0, inv: 0, grav: mode === "tuy" ? 1300 : 2200, player: makePlayer(), shake: 0, dead: false, deathT: 0, reason: "" };
         G.hudStartX = G.player.x;
         while (lastEnd() < W * 2.2)
             gen();
@@ -3891,6 +3894,14 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                     }
                 }
             }
+            for (const ch of G.chests)
+                G.coins = G.coins.filter(c => {
+                    if (c.got || Math.abs(c.x - (ch.x + 18)) > 60 || Math.abs(c.y - ch.y) > 120)
+                        return true;
+                    if (c.cnt && c.z != null)
+                        zst(c.z).cS = Math.max(0, zst(c.z).cS - 1);
+                    return false;
+                });
             for (let i = e0; i < G.enemies.length; i++) {
                 const e = G.enemies[i];
                 if (e.z == null) {
@@ -3968,10 +3979,20 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             const y = G.genZone === 8 ? Math.max(GROUND, last.y) : GROUND, p = { gate: true, x: last.x + last.w + (save.creator || G.genZone === 8 ? 0 : rand(40, 80)), w: 720, y };
             G.plats.push(p);
             G.gates.push({ x: p.x + 360, y, zone: G.genZone + 1, thr: G.nextGateGen, passed: false, open: 0 });
+            if (G.genZone === CHEST_ZONE && !M && !save.wOwned.includes(SP_STAR)) {
+                G.chests.push({ x: p.x + 120, y, open: 0, got: false });
+                G.coins = G.coins.filter(c => {
+                    if (c.got || Math.abs(c.x - (p.x + 138)) > 60)
+                        return true;
+                    if (c.cnt && c.z != null)
+                        zst(c.z).cS = Math.max(0, zst(c.z).cS - 1);
+                    return false;
+                });
+            }
             G.genZone++;
             G.genStart = p.x + 360;
             G.nextGateGen = p.x + 360 + ZL - 400;
-            for (let i = 0; i < 8; i++)
+            for (let i = 0; i < (G.genZone === CHEST_ZONE && !M && !save.wOwned.includes(SP_STAR) ? 0 : 8); i++)
                 G.coins.push({ x: p.x + 80 + i * 26, y: y - 26, got: false });
             if (M === "tuy")
                 for (let i = c0; i < G.coins.length; i++)
@@ -4707,6 +4728,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             if (leftHeld)
                 G.anyBack = 1;
             quakeUpdate(dt);
+            chestUpdate(dt);
             {
                 const gst = zst(G.zone);
                 if (save.wEq.sword)
@@ -5626,7 +5648,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                         kill(e, "knife");
                         if (k.air && !e.alive && !G.mode && e.z != null)
                             zst(e.z).airKnifeK = (zst(e.z).airKnifeK || 0) + 1;
-                        if (wasArcher && k.kid === "yildiz8" && !e.alive && !G.mode && e.z != null)
+                        if (wasArcher && k.kid === "yildizOz" && !e.alive && !G.mode && e.z != null)
                             zst(e.z).y8Arch = (zst(e.z).y8Arch || 0) + 1;
                     }
                     break;
@@ -7634,6 +7656,106 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         else
             gameOver();
     }
+    function chestUpdate(dt) {
+        const P = G.player;
+        for (const c of G.chests || []) {
+            if (c.open > 0)
+                c.open += dt;
+            if (!c.open && P.x + P.w > c.x - 4 && P.x < c.x + 40 && P.y + P.h > c.y - 170 && P.y < c.y) {
+                c.open = 0.001;
+                c.got = true;
+                if (!save.wOwned.includes(SP_STAR)) {
+                    save.wOwned.push(SP_STAR);
+                    persist();
+                }
+                burst(G, c.x + 18, c.y - 18, "#ffd34d", 22, 220);
+                addText(c.x + 18, c.y - 70, TRX("\u00D6zel Ninja Y\u0131ld\u0131z\u0131!", "Special Ninja Star!"), "#ffd34d");
+                beep(880, 0.12, "triangle", 0.05, 400);
+                setTimeout(() => beep(1320, 0.14, "triangle", 0.05, 500), 110);
+                setTimeout(() => beep(1760, 0.2, "triangle", 0.05, 600), 230);
+            }
+        }
+    }
+    function drawChests(S, cam) {
+        for (const c of S.chests || []) {
+            const x = Math.round(c.x - cam), y = c.y;
+            if (x < -80 || x > W + 80)
+                continue;
+            const O = "#3a2210", w = 36, h = 22, k = Math.min(1, c.open / 0.35), lid = k * 1.9;
+            ctx.save();
+            ctx.lineJoin = "round";
+            if (!c.open) {
+                ctx.globalAlpha = 0.35 + 0.25 * Math.sin(T * 5);
+                ctx.fillStyle = "#ffe27a";
+                ctx.beginPath();
+                ctx.ellipse(x + w / 2, y - h / 2 - 4, 30, 22, 0, 0, 7);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+            ctx.fillStyle = "#8a5226";
+            ctx.fillRect(x, y - h, w, h);
+            ctx.fillStyle = "#6e3e1a";
+            ctx.fillRect(x, y - h, w, 4);
+            ctx.fillStyle = "#e2b53c";
+            ctx.fillRect(x + 4, y - h, 4, h);
+            ctx.fillRect(x + w - 8, y - h, 4, h);
+            ctx.fillRect(x + w / 2 - 4, y - h + 3, 8, 8);
+            ctx.fillStyle = O;
+            ctx.fillRect(x + w / 2 - 1, y - h + 6, 2, 3);
+            ctx.strokeStyle = O;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x, y - h, w, h);
+            ctx.save();
+            ctx.translate(x, y - h);
+            ctx.rotate(-lid);
+            ctx.fillStyle = "#9a5e2c";
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(0, -6);
+            ctx.quadraticCurveTo(w / 2, -16, w, -6);
+            ctx.lineTo(w, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = "#e2b53c";
+            ctx.fillRect(4, -10, 4, 10);
+            ctx.fillRect(w - 8, -10, 4, 10);
+            ctx.stroke();
+            ctx.restore();
+            if (c.open) {
+                const t = c.open, rise = Math.min(1, t / 0.6), fade = t > 1.6 ? Math.max(0, 1 - (t - 1.6) / 0.5) : 1;
+                if (fade > 0) {
+                    const sy = y - h - 10 - 46 * (1 - (1 - rise) * (1 - rise));
+                    ctx.globalAlpha = fade * 0.55;
+                    const gr = ctx.createRadialGradient(x + w / 2, sy, 2, x + w / 2, sy, 34);
+                    gr.addColorStop(0, "#fff6c8");
+                    gr.addColorStop(1, "rgba(255,214,90,0)");
+                    ctx.fillStyle = gr;
+                    ctx.beginPath();
+                    ctx.arc(x + w / 2, sy, 34, 0, 7);
+                    ctx.fill();
+                    ctx.globalAlpha = fade;
+                    ctx.translate(x + w / 2, sy);
+                    ctx.rotate(t * 7);
+                    ctx.fillStyle = "#ffd23f";
+                    ctx.strokeStyle = "#7a4a10";
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    for (let i = 0; i < 16; i++) {
+                        const a = i / 16 * Math.PI * 2, r = i % 2 ? 5 : 13;
+                        ctx[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = "#b3262c";
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 3, 0, 7);
+                    ctx.fill();
+                }
+            }
+            ctx.restore();
+        }
+    }
     const QUAKE_ZONE = { 15: 1 }, QUAKE_EVERY = 10, QUAKE_RAMP = 1.7, QUAKE_WIN = 0.16;
     function quakePhase() {
         const s = G.qClock || 0, next = Math.ceil((s + 1e-6) / QUAKE_EVERY) * QUAKE_EVERY, since = s - (next - QUAKE_EVERY);
@@ -7771,7 +7893,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         if (!ck || ck.zone <= 1)
             return;
         MAP = themeFor(ck.zone);
-        for (const k of ["enemies", "coins", "houses", "roofs", "beams", "ramps", "knives", "kpick", "props", "signs", "arrows", "edaggers", "texts", "ledges", "structs", "decor", "cloths", "animals", "towers"])
+        for (const k of ["enemies", "coins", "houses", "roofs", "beams", "ramps", "knives", "kpick", "props", "signs", "arrows", "edaggers", "texts", "ledges", "structs", "decor", "cloths", "animals", "towers", "chests"])
             G[k] = [];
         G.leapDone = {};
         const y = ck.y || GROUND;
@@ -9334,7 +9456,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         fill($("wCo"), alpha(COSTUMES, save.costume).filter(c => costumeOpen(c)).map(c => ninjaItem(c.name, save.costume === c.id, false,
             cx => drawNinja(cx, 13, 6, { w: 22, h: 40, ground: true, anim: 0.3, atk: 0, spin: 0, jumps: 0 }, skinColor(), true, c),
             () => { save.costume = c.id; persist(); renderWard(); })));
-        for (const [elId, list, kind] of [["wSw", alpha(SWORDS, save.wEq.sword), "sword"], ["wKn", alpha(KNIVES, save.wEq.knife), "knife"]]) {
+        for (const [elId, list, kind] of [["wSw", alpha(SWORDS, save.wEq.sword), "sword"], ["wKn", alpha(KNIVES_ALL, save.wEq.knife), "knife"]]) {
             const kl = $(elId);
             const rows = list.filter(k => save.wOwned.includes(kind + ":" + k.id)).map(k => {
                 const eq = save.wEq[kind] === k.id;
@@ -9547,7 +9669,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     }
     const KN_PACKS = [{ id: "5", n: 5, price: 30 }, { id: "15", n: 15, price: 80 }, { id: "40", n: 40, price: 200 }];
     function curThrow() {
-        const id = save.wEq && save.wEq.knife, k = id && KNIVES.find(x => x.id === id);
+        const id = save.wEq && save.wEq.knife, k = id && KNIVES_ALL.find(x => x.id === id);
         return k ? { id: k.id, name: k.name } : { id: "", name: "Kunai" };
     }
     function knIc(cv, n) {
@@ -11529,6 +11651,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     }
     function drawStructs(S, cam) {
         drawTowers(S, cam);
+        drawChests(S, cam);
         const desert = MAP === "col", O = "#1a120a";
         const C = desert ? { wall: "#e4be6e", shade: "#cfa358", cap: "#d1a557", hi: "#f0d595", led: "#7a5a32", ledHi: "#9a7848", pil: "#ecc97f", arch: "#b48a4a", archD: "#8f6a36", win: "#6b4a24", door: "#5f7066", doorL: "#4a5a50" }
             : { wall: "#3a2f66", shade: "#2f2556", cap: "#4a3d86", hi: "#5b4a96", led: "#241d47", ledHi: "#3a2f66", pil: "#4a3d86", arch: "#241d47", archD: "#18132f", win: "#f2c14e", door: "#2a2440", doorL: "#1c1830" };
@@ -16111,7 +16234,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             const start = zone === 1 ? 0 : (zone - 1) * ZL + 400;
             if (zone > 1) {
                 const y = GROUND;
-                for (const k of ["enemies", "coins", "houses", "roofs", "beams", "ramps", "knives", "kpick", "props", "signs", "arrows", "edaggers", "texts", "ledges", "structs", "decor", "cloths", "animals", "towers"])
+                for (const k of ["enemies", "coins", "houses", "roofs", "beams", "ramps", "knives", "kpick", "props", "signs", "arrows", "edaggers", "texts", "ledges", "structs", "decor", "cloths", "animals", "towers", "chests"])
                     G[k] = [];
                 G.plats = [{ x: start - 360, w: 720, y, gate: true }];
                 G.gates = [{ x: start, y, zone, passed: true, open: 1 }];

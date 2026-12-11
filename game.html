@@ -1322,7 +1322,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.84" data-en="Prototype v4.84">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.85" data-en="Prototype v4.85">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -7699,6 +7699,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const sc = $("scPause"), cv = $("findStar");
         sc.classList.add("find");
         show("pause");
+        $("hud").hidden = true;
+        $("devHud").hidden = true;
         const t0 = performance.now();
         const loop = ts => {
             if (sc.hidden || !sc.classList.contains("find"))
@@ -8030,44 +8032,9 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 d.querySelector(".zp").textContent = prog;
                 $("zStarList").appendChild(d);
             }
-            if (!G.mode && G.foundSp === prev) {
+            G.findShow = !G.mode && G.foundSp === prev && !autoDemo.enabled;
+            if (G.foundSp === prev)
                 G.foundSp = 0;
-                const d = document.createElement("div");
-                d.className = "zrow zfind";
-                d.innerHTML = "<canvas width=\"120\" height=\"120\"></canvas><span class=\"zl\"><span></span></span><b class=\"zp\"></b>";
-                d.querySelector(".zl span").textContent = TRX("B\u00F6lgede \u00F6zel bir ninja y\u0131ld\u0131z\u0131 buldun!", "You found a special ninja star in this zone!");
-                $("zStarList").appendChild(d);
-                {
-                    const x = d.querySelector("canvas").getContext("2d");
-                    x.translate(60, 60);
-                    x.fillStyle = "#6cbcff";
-                    x.strokeStyle = "#0e2c66";
-                    x.lineWidth = 6;
-                    x.lineJoin = "round";
-                    x.beginPath();
-                    for (let i = 0; i < 8; i++) {
-                        const a = i / 8 * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 13 : 50;
-                        x[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r);
-                    }
-                    x.closePath();
-                    x.fill();
-                    x.stroke();
-                    x.fillStyle = "#c9e8ff";
-                    for (let i = 0; i < 4; i++) {
-                        const a = i / 4 * Math.PI * 2 - Math.PI / 2, b = a + Math.PI / 4;
-                        x.beginPath();
-                        x.moveTo(0, 0);
-                        x.lineTo(Math.cos(a) * 46, Math.sin(a) * 46);
-                        x.lineTo(Math.cos(b) * 12, Math.sin(b) * 12);
-                        x.closePath();
-                        x.fill();
-                    }
-                    x.fillStyle = "#0b1a3d";
-                    x.beginPath();
-                    x.arc(0, 0, 8, 0, 7);
-                    x.fill();
-                }
-            }
         }
         {
             const lk = !G.mode && zoneLocked(g.zone);
@@ -8077,6 +8044,11 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         G.zK0 = G.kills;
         G.zT0 = G.t;
         $("zoneRetryBtn").querySelector(".bl").textContent = TRX("Yeniden Oyna", "Play Again");
+        if (G.findShow) {
+            G.findShow = false;
+            showFind();
+            return;
+        }
         show("zone");
     }
     function zoneGo() {
@@ -8132,7 +8104,16 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         $("scPause").classList.remove("find");
         show("pause");
     }
-    function resume() { $("scPause").classList.remove("find"); show("play"); last = performance.now(); }
+    function resume() {
+        const sc = $("scPause"), fz = sc.classList.contains("find");
+        sc.classList.remove("find");
+        if (fz && G && state === "pause") {
+            show("zone");
+            return;
+        }
+        show("play");
+        last = performance.now();
+    }
     let contT = null;
     function contTimer() {
         clearInterval(contT);

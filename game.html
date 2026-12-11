@@ -1314,7 +1314,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.81" data-en="Prototype v4.81">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.82" data-en="Prototype v4.82">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -7673,8 +7673,10 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 c.open += dt;
             if (c.open > 0.85 && !c.shown) {
                 c.shown = true;
-                showFind();
-                return;
+                if (!autoDemo.enabled) {
+                    showFind();
+                    return;
+                }
             }
             if (!c.open && P.ground && Math.abs(P.y + P.h - c.y) < 6 && P.x + P.w > c.x - 4 && P.x < c.x + 40) {
                 c.open = 0.001;

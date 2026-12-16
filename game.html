@@ -1330,7 +1330,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.94" data-en="Prototype v4.94">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.95" data-en="Prototype v4.95">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -3525,7 +3525,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         }
         for (const e of fresh) {
             const pl = G.plats.slice(Math.max(0, p0 - 1)).find(q => e.x >= q.x - 5 && e.x <= q.x + q.w + 5);
-            if (!pl || pl.arena || pl.gate || pl.leap)
+            if (!pl || pl.arena || pl.gate || pl.leap || e.hold)
                 continue;
             const house = G.houses.find(h => e.x >= h.x0 && e.x <= h.x1);
             const safeStart = house ? house.x0 + 35 : pl.x + Math.min(165, pl.w * 0.32);
@@ -3586,7 +3586,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 G.treeNext = x + 1000 + layoutRandom() * 800;
                 const t0 = x - 60, t1 = x + 170;
                 G.enemies = G.enemies.filter(e => {
-                    if (e.y !== p.y || e.boss || e.max + e.w < t0 || e.min > t1)
+                    if (e.y !== p.y || e.boss || e.hold || e.max + e.w < t0 || e.min > t1)
                         return true;
                     if (e.x + e.w > t0 && e.x < t1) {
                         if (e.signed)
@@ -3834,7 +3834,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         for (const [t, n] of need) {
             if (st.gtN[t] >= n)
                 continue;
-            const enemy = fresh.find(e => ["sword", "spear"].includes(e.type) && !e.gt && safe(e));
+            const enemy = fresh.find(e => ["sword", "spear"].includes(e.type) && !e.gt && !e.hold && safe(e));
             if (!enemy)
                 continue;
             const d = EDEF[t];
@@ -3865,7 +3865,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         if (st.parryArcherCount >= 2)
             return;
         const bonus = zoneTask(z);
-        const enemy = fresh.find(e => ["sword", "spear"].includes(e.type) && e.type !== bonus.t && safe(e));
+        const enemy = fresh.find(e => ["sword", "spear"].includes(e.type) && e.type !== bonus.t && !e.hold && safe(e));
         if (!enemy)
             return;
         const d = EDEF.archer;
@@ -4066,8 +4066,14 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 G.hookRings.push({ x: (x0 + x1) / 2, y: y - 214, x0, x1, top: y - 258, gy: y, s1, s2, end });
                 hookZone(s1 - 160, a.x + a.w + 10, y);
                 hookZone(b.x - 10, b.x + 300, y);
-                if (layoutRandom() < 0.45)
-                    addEnemy(b.x + 170, y, b.x + 110, b.x + 250, pickTypeFrom(["sword", "spear"]), true);
+                if (layoutRandom() < 0.45 && (!ZONE_ONLY[G.genZone] || ZONE_ONLY[G.genZone] === "sword")) {
+                    const n0 = G.enemies.length;
+                    addEnemy(b.x + 170, y, b.x + 170, b.x + 170, "sword", true);
+                    if (G.enemies.length > n0) {
+                        G.enemies[n0].hold = true;
+                        G.enemies[n0].vx = -0.5;
+                    }
+                }
                 G.signs.push({ x: s1, y, txt: 1 }, { x: s2, y, txt: 1 });
                 for (let i = 0; i < 4; i++)
                     G.coins.push({ x: a.x + 60 + i * 26, y: y - 26, got: false });
@@ -4645,9 +4651,9 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     function sageNear(min, max, y) { return G.props.some(o => o.type === "girl" && Math.abs(o.y - y) < 50 && max + 40 > o.x - SAGE_R && min - 40 < o.x + SAGE_R) || (G.hookZones || []).some(z => Math.abs(z.y - y) < 60 && max + 40 > z.x0 && min - 40 < z.x1); }
     function hookZone(x0, x1, y) {
         (G.hookZones = G.hookZones || []).push({ x0, x1, y });
-        G.enemies = G.enemies.filter(e => !(Math.abs(e.y - y) < 60 && (e.max + e.w + 40) > x0 && e.min - 40 < x1));
+        G.enemies = G.enemies.filter(e => e.hold || !(Math.abs(e.y - y) < 60 && (e.max + e.w + 40) > x0 && e.min - 40 < x1));
     }
-    function sageClear(gx, gy) { G.enemies = G.enemies.filter(e => !(Math.abs(e.y - gy) < 50 && (e.max + e.w + 40) > gx - SAGE_R && e.min - 40 < gx + SAGE_R)); }
+    function sageClear(gx, gy) { G.enemies = G.enemies.filter(e => e.hold || !(Math.abs(e.y - gy) < 50 && (e.max + e.w + 40) > gx - SAGE_R && e.min - 40 < gx + SAGE_R)); }
     function addEnemy(x, y, min, max, type = "sword", force) {
         if (!layoutRng && G && G.player && G.t > 1 && !G.arena) {
             const playerX = G.player.x;
@@ -5492,6 +5498,10 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             const rear = swordFx() === "rear" ? 40 : 0;
             const swordL = swordFace < 0 ? P.x - swordRange() - 10 : P.x - 12 - rear;
             const swordR = swordFace < 0 ? P.x + P.w + 12 + rear : P.x + P.w + swordRange() + 10;
+            if (e.hold && !e.ko && P.x + P.w > ex1 + 4 && P.x < ex2 && py2 > e.y - 200) {
+                P.x = ex1 + 4 - P.w;
+                P.blocked = true;
+            }
             if (P.atk > 0 && ex1 < swordR && ex2 > swordL && py2 > ey1 - swordVT() && py1 < e.y) {
                 kill(e, "sword");
                 swordFxApply(e, swordFace);
@@ -5853,6 +5863,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         return null;
     }
     function walkE(e, dt) {
+        if (e.hold)
+            return;
         e.x += e.vx * dt;
         if (e.x < e.min) {
             e.x = e.min;
@@ -6223,6 +6235,14 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             return;
         if (how !== "dagger" && zoneOnlyRule(e) && how !== zoneOnlyRule(e)) {
             slideOnlyBlock(e, how);
+            return;
+        }
+        if (e.hold && how !== "dagger" && !(how === "sword" && G.player && (G.player.atkAir || !G.player.ground))) {
+            if (!(e.clang > 0)) {
+                e.clang = 0.3;
+                burst(G, e.x + e.w / 2, e.y - e.h / 2, "#ffffff", 6, 140);
+                beep(1800, 0.06, "square", 0.04);
+            }
             return;
         }
         if (e.tree && G.player && Math.abs((e.x + e.w / 2) - (G.player.x + G.player.w / 2)) > 120) {
@@ -6814,6 +6834,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         P.atkQueue = 0;
         const tk = G.tired ? 1.4 : 1;
         P.atk = 0.34 * swingK() * tk;
+        P.atkAir = !P.ground;
         P.atkCd = 0.38 * swingK() * tk;
         G.stam = Math.max(0, G.stam - swordCost());
         if (G.stam <= 0)
@@ -15728,6 +15749,16 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     function autoDemoRun(dt) {
         const P = G.player;
         leftHeld = rightHeld = jumpHeld = glideKey = false;
+        if (!P.hkMode) {
+            const he = G.enemies.find(e => e.hold && e.alive && Math.abs(e.y - (P.y + P.h)) < 60 && e.x - (P.x + P.w) > -10 && e.x - (P.x + P.w) < 170);
+            if (he) {
+                const gap = he.x - (P.x + P.w);
+                if (P.ground && gap < 130)
+                    jump();
+                else if (!P.ground && gap < swordRange() + 20 && !(P.atk > 0))
+                    attack();
+            }
+        }
         if (P.hk && P.hk.st === "spin") {
             const h = hookHand(P), d = Math.hypot(P.hk.tgt.x - h.x, P.hk.tgt.y - h.y), rf = P.hk.tgt.ref;
             if (rf.s2 != null ? P.x + P.w / 2 >= rf.s2 + 60 : d < 300) {

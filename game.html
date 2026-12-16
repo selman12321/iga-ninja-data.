@@ -1330,7 +1330,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.93" data-en="Prototype v4.93">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.94" data-en="Prototype v4.94">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -4066,6 +4066,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 G.hookRings.push({ x: (x0 + x1) / 2, y: y - 214, x0, x1, top: y - 258, gy: y, s1, s2, end });
                 hookZone(s1 - 160, a.x + a.w + 10, y);
                 hookZone(b.x - 10, b.x + 300, y);
+                if (layoutRandom() < 0.45)
+                    addEnemy(b.x + 170, y, b.x + 110, b.x + 250, pickTypeFrom(["sword", "spear"]), true);
                 G.signs.push({ x: s1, y, txt: 1 }, { x: s2, y, txt: 1 });
                 for (let i = 0; i < 4; i++)
                     G.coins.push({ x: a.x + 60 + i * 26, y: y - 26, got: false });
@@ -4646,7 +4648,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         G.enemies = G.enemies.filter(e => !(Math.abs(e.y - y) < 60 && (e.max + e.w + 40) > x0 && e.min - 40 < x1));
     }
     function sageClear(gx, gy) { G.enemies = G.enemies.filter(e => !(Math.abs(e.y - gy) < 50 && (e.max + e.w + 40) > gx - SAGE_R && e.min - 40 < gx + SAGE_R)); }
-    function addEnemy(x, y, min, max, type = "sword") {
+    function addEnemy(x, y, min, max, type = "sword", force) {
         if (!layoutRng && G && G.player && G.t > 1 && !G.arena) {
             const playerX = G.player.x;
             const safeAhead = Math.max(playerX + 310, G.cam + W + 45);
@@ -4671,7 +4673,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const d = EDEF[type];
         if (type === "captain" && x < min + 150 && min + 150 < max - 40)
             x = min + 150;
-        if (G.props && sageNear(Math.min(min, x), Math.max(max, x), y)) {
+        if (!force && G.props && sageNear(Math.min(min, x), Math.max(max, x), y)) {
             layoutRandom();
             rand(d.v[0], d.v[1]);
             return;
@@ -5025,8 +5027,6 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 P.vy = -H.L * H.om * Math.sin(H.th);
                 P.jumps = 1;
                 H.om *= 1 - 0.08 * dt;
-                if (H.om > 0 && H.th > 0.6)
-                    hookRelease(false);
             }
             else
                 P.x += vx * dt;

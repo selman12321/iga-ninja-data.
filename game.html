@@ -1330,7 +1330,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.95" data-en="Prototype v4.95">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.96" data-en="Prototype v4.96">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -6834,6 +6834,9 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         P.atkQueue = 0;
         const tk = G.tired ? 1.4 : 1;
         P.atk = 0.34 * swingK() * tk;
+        P.atkDur = P.atk;
+        P.atkAlt = G.t - (P.atkT0 == null ? -9 : P.atkT0) < 0.75 ? !P.atkAlt : false;
+        P.atkT0 = G.t;
         P.atkAir = !P.ground;
         P.atkCd = 0.38 * swingK() * tk;
         G.stam = Math.max(0, G.stam - swordCost());
@@ -9880,7 +9883,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         if (P.slide > 0 && P.ground)
             return { hip: [-2, -6.5], lean: -1.15, legs: [[0.95, 2.35], [1.52, 0.05]], arms: [[-0.3, 0.05], [1.35, 0.6]] };
         if (!P.ground)
-            return airPose(P);
+            return P.atk > 0 ? atkPose(P, airPose(P), 0) : airPose(P);
         const ph = P.anim * 15, legs = [], arms = [];
         for (let i = 0; i < 2; i++) {
             const p = ph + i * Math.PI;
@@ -9888,13 +9891,142 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             arms.push([-0.75 * Math.sin(p), 1.35]);
         }
         const pz = P.idle ? { hip: [0, -20], lean: 0.05, legs: [[-0.12, 0.15], [0.2, 0.3]], arms: [[-0.2, 0.5], [0.35, 0.9]] } : { hip: [0, -19.3 - 1.3 * Math.abs(Math.cos(ph))], lean: 0.3, legs, arms };
-        if (P.atk > 0) {
-            pz.arms[1] = [1.6, 0];
-            pz.lean = 0.42;
-        }
+        if (P.atk > 0)
+            atkPose(P, pz, 1);
         if (P.throwT > 0)
             pz.arms[1] = [1.45 + (P.throwT / 0.2) * -0.9, 0.15];
         return pz;
+    }
+    const ATK_A = [
+        [0, 2.1, 0.6, 3.2, 0.25, 0, 1.3, 0.8],
+        [0.12, 3.25, 0.35, 4.05, -0.05, -0.6, 0.9, 1.0],
+        [0.42, 0.95, 0.12, 0.72, 0.6, 3.2, -1.45, 0.3],
+        [0.7, 0.85, 0.28, 0.6, 0.55, 2.8, -1.3, 0.4],
+        [1, 1.5, 0.5, 1.95, 0.35, 0.8, -0.4, 0.7]
+    ];
+    const ATK_B = [
+        [0, 1.2, 0.6, 1.4, 0.35, 0.5, 0.6, 0.8],
+        [0.12, 0.35, 0.55, -0.55, 0.5, 2.6, 1.6, 0.6],
+        [0.42, 2.55, 0.1, 2.75, 0.1, -0.8, -1.2, 0.4],
+        [0.7, 2.65, 0.2, 2.9, 0.12, -0.5, -1.1, 0.45],
+        [1, 1.6, 0.5, 2.0, 0.32, 0.6, -0.4, 0.7]
+    ];
+    const ATK_EASE = [t => 1 - (1 - t) * (1 - t) * (1 - t), t => t * t * (3 - 2 * t), t => 1 - (1 - t) * (1 - t), t => t * t * (3 - 2 * t)];
+    const atkU = P => clamp(1 - P.atk / (P.atkDur || 0.34), 0, 1);
+    function atkKey(P, u) {
+        const K = P.atkAlt ? ATK_B : ATK_A;
+        let i = 0;
+        while (i < K.length - 2 && u > K[i + 1][0])
+            i++;
+        const A = K[i], B = K[i + 1], t = ATK_EASE[i](clamp((u - A[0]) / (B[0] - A[0]), 0, 1)), r = [];
+        for (let j = 1; j < A.length; j++)
+            r.push(A[j] + (B[j] - A[j]) * t);
+        return r;
+    }
+    function atkPose(P, pz, ground) {
+        const u = atkU(P), k = atkKey(P, u), wl = ground ? 1 : 0.75, gd = ground ? 1 : 0.5;
+        const bh = pz.hip.slice(), bl = pz.lean;
+        pz.hip = [bh[0], bh[1] + k[4] * gd];
+        pz.lean = bl + (k[3] - bl) * wl;
+        pz.arms = [[k[5], k[6]], [k[0], k[1]]];
+        pz.blade = k[2];
+        if (ground) {
+            const w = 0.6 * clamp(u / 0.2, 0, 1) * clamp((1 - u) / 0.3, 0, 1), L = P.atkAlt ? [[0.75, 1.0], [-0.45, 0.2]] : [[1.05, 1.35], [-0.6, 0.15]];
+            pz.legs = pz.legs.map((l, j) => [l[0] + (L[j][0] - l[0]) * w, l[1] + (L[j][1] - l[1]) * w]);
+        }
+        pz.atk = { bh, bl, wl, gd };
+        return pz;
+    }
+    function atkGeo(P, pz, u, L) {
+        const k = atkKey(P, u), a = pz.atk;
+        const hip = [a.bh[0] * KH, (a.bh[1] + k[4] * a.gd) * KH], lean = a.bl + (k[3] - a.bl) * a.wl;
+        const sh = [hip[0] + Math.sin(lean) * SK.to, hip[1] - Math.cos(lean) * SK.to];
+        const e = pt(sh, k[0], SK.ua), h = pt(e, k[0] + k[1], SK.fa);
+        return [pt(h, k[2], L), pt(h, k[2], L * 0.4)];
+    }
+    function drawSlashTrail(c, P, pz, u, L, col) {
+        const u0 = 0.12, ub = Math.min(u, 0.45), ua = Math.max(u0, u - 0.26);
+        if (ub - ua < 0.012 || u >= 0.7)
+            return;
+        const fade = u < 0.42 ? 1 : Math.max(0, 1 - (u - 0.42) / 0.28), N = 16, S = [];
+        for (let i = 0; i <= N; i++)
+            S.push(atkGeo(P, pz, ua + (ub - ua) * i / N, L + 2));
+        c.save();
+        c.lineJoin = "round";
+        c.lineCap = "round";
+        const poly = (from, al) => {
+            c.globalAlpha = al * fade;
+            c.fillStyle = "#ffffff";
+            c.beginPath();
+            for (let i = from; i <= N; i++)
+                i === from ? c.moveTo(S[i][0][0], S[i][0][1]) : c.lineTo(S[i][0][0], S[i][0][1]);
+            for (let i = N; i >= from; i--)
+                c.lineTo(S[i][1][0], S[i][1][1]);
+            c.closePath();
+            c.fill();
+        };
+        poly(0, 0.16);
+        poly(Math.round(N * 0.4), 0.22);
+        poly(Math.round(N * 0.75), 0.3);
+        const edge = (from, w, colr, al) => {
+            c.globalAlpha = al * fade;
+            c.strokeStyle = colr;
+            c.lineWidth = w;
+            c.beginPath();
+            for (let i = from; i <= N; i++)
+                i === from ? c.moveTo(S[i][0][0], S[i][0][1]) : c.lineTo(S[i][0][0], S[i][0][1]);
+            c.stroke();
+        };
+        edge(Math.round(N * 0.15), 2.4, col, 0.75);
+        edge(Math.round(N * 0.45), 1.3, "#ffffff", 0.95);
+        c.restore();
+    }
+    function drawKatana(c, h, a, L, night, edgeS, u) {
+        const n = [Math.cos(a), -Math.sin(a)], tip = pt(h, a, L), base = pt(h, a, 2.6), mid = pt(h, a, 2.6 + (L - 2.6) * 0.55);
+        const ctrl = [mid[0] + n[0] * 1.7 * edgeS, mid[1] + n[1] * 1.7 * edgeS];
+        const curve = (w, colr, off) => {
+            c.strokeStyle = colr;
+            c.lineWidth = w;
+            c.beginPath();
+            c.moveTo(base[0] + n[0] * off, base[1] + n[1] * off);
+            c.quadraticCurveTo(ctrl[0] + n[0] * off, ctrl[1] + n[1] * off, tip[0], tip[1]);
+            c.stroke();
+        };
+        c.lineCap = "round";
+        const hb = pt(h, a, -6.2), he = pt(h, a, -2.8);
+        if (!night)
+            limb(c, hb, he, 4.2, "#1a120a");
+        limb(c, hb, he, 2.6, "#2b2645");
+        c.fillStyle = "#c9b27a";
+        c.beginPath();
+        c.arc(hb[0], hb[1], 1.1, 0, 7);
+        c.fill();
+        if (!night)
+            curve(3.9, "#1a120a", 0);
+        curve(2.4, "#cfd7e6", 0);
+        curve(0.9, "#ffffff", 0.75 * edgeS);
+        const g0 = [base[0] + n[0] * 2.7, base[1] + n[1] * 2.7], g1 = [base[0] - n[0] * 2.7, base[1] - n[1] * 2.7];
+        if (!night)
+            limb(c, g0, g1, 3.4, "#1a120a");
+        limb(c, g0, g1, 2, "#c9a04a");
+        if (u > 0.2 && u < 0.38) {
+            const g = Math.sin((u - 0.2) / 0.18 * Math.PI), r = 5.5 * g;
+            c.save();
+            c.globalAlpha = 0.9 * g;
+            c.fillStyle = "#ffffff";
+            c.beginPath();
+            c.moveTo(tip[0] - r, tip[1]);
+            c.lineTo(tip[0] - r * 0.18, tip[1] - r * 0.18);
+            c.lineTo(tip[0], tip[1] - r);
+            c.lineTo(tip[0] + r * 0.18, tip[1] - r * 0.18);
+            c.lineTo(tip[0] + r, tip[1]);
+            c.lineTo(tip[0] + r * 0.18, tip[1] + r * 0.18);
+            c.lineTo(tip[0], tip[1] + r);
+            c.lineTo(tip[0] - r * 0.18, tip[1] + r * 0.18);
+            c.closePath();
+            c.fill();
+            c.restore();
+        }
     }
     const AIR_KEYS = [
         [0, 0.26, [[-0.9, 0.2], [1.35, 1.9]], [[1.3, 0.7], [-1.1, 1.0]]],
@@ -10056,15 +10188,20 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         }
         const pz = getPose(P, still), night = MAP !== "col";
         const hip = [pz.hip[0] * KH, pz.hip[1] * KH], sh = [hip[0] + Math.sin(pz.lean) * SK.to, hip[1] - Math.cos(pz.lean) * SK.to];
-        if (!(P.atk > 0)) {
+        {
             c.lineCap = "round";
             const b0 = [hip[0] - Math.cos(pz.lean) * 6, hip[1] - Math.sin(pz.lean) * 6 + 1], b1 = [sh[0] + Math.cos(pz.lean) * 5 + Math.sin(pz.lean) * 4, sh[1] + Math.sin(pz.lean) * 5 - Math.cos(pz.lean) * 4];
             if (!night)
                 limb(c, b0, b1, 6, "#1a120a");
             limb(c, b0, b1, 3.2, "#2b2645");
             const dx = b1[0] - b0[0], dy = b1[1] - b0[1], L = Math.hypot(dx, dy);
-            limb(c, b1, [b1[0] + dx / L * 5, b1[1] + dy / L * 5], 2.2, "#c9b27a");
+            if (!(P.atk > 0))
+                limb(c, b1, [b1[0] + dx / L * 5, b1[1] + dy / L * 5], 2.2, "#c9b27a");
+            else
+                limb(c, b1, [b1[0] + dx / L * 1.2, b1[1] + dy / L * 1.2], 3.6, "#c9a04a");
         }
+        if (P.atk > 0 && pz.atk && !still)
+            drawSlashTrail(c, P, pz, atkU(P), 22 * (swordSt() ? swordSt()[1] : 1), col);
         if (night) {
             c.shadowColor = "rgba(170,160,230,.7)";
             c.shadowBlur = still ? 0 : 5;
@@ -10120,35 +10257,10 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         c.lineWidth = 3.2;
         tail();
         if (P.atk > 0) {
-            const a = pz.arms[1][0] + pz.arms[1][1], bl = 22 * (swordSt() ? swordSt()[1] : 1);
-            limb(c, pt(J.hf, a, -3), J.hf, 2.4, "#c9b27a");
-            if (!night)
-                limb(c, J.hf, pt(J.hf, a, bl), 3.6, "#1a120a");
-            limb(c, J.hf, pt(J.hf, a, bl), 2, "#eeeaff");
+            const a = pz.blade != null ? pz.blade : pz.arms[1][0] + pz.arms[1][1], bl = 22 * (swordSt() ? swordSt()[1] : 1);
+            drawKatana(c, J.hf, a, bl, night, P.atkAlt ? 1 : -1, pz.atk ? atkU(P) : 0);
         }
         c.restore();
-        if (P.atk > 0) {
-            const k = P.atk / 0.34;
-            c.save();
-            if (P.face < 0) {
-                c.translate(x + P.w / 2, 0);
-                c.scale(-1, 1);
-                c.translate(-(x + P.w / 2), 0);
-            }
-            c.globalAlpha = k;
-            c.strokeStyle = "#ffffff";
-            c.lineWidth = 4;
-            c.lineCap = "round";
-                        c.beginPath();
-            c.arc(x + 18, y + P.h - 19, 28 * (swordSt() ? swordSt()[1] : 1), -1.25 + (1 - k) * 0.6, 1 + (1 - k) * 0.6);
-            c.stroke();
-            c.strokeStyle = col;
-            c.lineWidth = 2;
-            c.beginPath();
-            c.arc(x + 18, y + P.h - 19, 33 * (swordSt() ? swordSt()[1] : 1), -1 + (1 - k) * 0.6, 0.8 + (1 - k) * 0.6);
-            c.stroke();
-            c.restore();
-        }
     }
     const ESTY = {
         spear: { body: "#7a5a2a", back: "#5a4020", wrap: "#3a2a1a", backWrap: "#2a1e12", skin: "#c98e5e", sash: "#9a3a2a", face: true },

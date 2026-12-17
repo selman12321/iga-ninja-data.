@@ -1330,7 +1330,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v5.04" data-en="Prototype v5.04">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v5.05" data-en="Prototype v5.05">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -5577,6 +5577,13 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             G.hidden = !G.dead && !(G.reveal > 0) && G.props.some(o => o.type === "tree" && pc > o.sh0 && pc < o.sh1 && Math.abs(feet - o.y) < 22);
             G.hideA = (G.hideA || 0) + ((G.hidden ? 1 : 0) - (G.hideA || 0)) * Math.min(1, dt * 8);
         }
+        let airSegs = null;
+        if (P.atk > 0 && P.atkAir && (P.atkN || 0) === 0) {
+            const pz = getPose(P, false), u1 = atkU(P), u0 = Math.min(u1, P.atkUPrev == null ? u1 : P.atkUPrev);
+            if (pz.atk)
+                airSegs = [u0, (u0 + u1) / 2, u1].map(u => bladeSegWorld(P, pz, u));
+            P.atkUPrev = u1;
+        }
         for (const e of G.enemies) {
             if (!e.alive) {
                 e.vy += 1800 * dt;
@@ -5598,7 +5605,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 P.x = ex1 + 4 - P.w;
                 P.blocked = true;
             }
-            if (P.atk > 0 && ex1 < swordR && ex2 > swordL && py2 > ey1 - swordVT() && py1 < e.y) {
+            if (P.atk > 0 && ex1 < swordR && ex2 > swordL && py2 > ey1 - swordVT() && py1 < e.y && (!airSegs || airSegs.some(sg => segHitsRect(sg[0], sg[1], ex1 - 5, ey1 - 5, ex2 + 5, e.y)))) {
                 const wasAlive = e.alive, cl0 = e.clang || 0;
                 kill(e, "sword");
                 if ((wasAlive && !e.alive) || (e.clang || 0) > cl0) {
@@ -6944,6 +6951,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         P.swHold = SW_HOLD;
         P.atkN = !P.ground || P.vy < -40 ? 0 : G.t - (P.atkT0 == null ? -9 : P.atkT0) < 0.75 && P.atkN === 2 ? 1 : 2;
         P.atkT0 = G.t;
+        P.atkUPrev = 0;
         P.atkAir = !P.ground;
         P.atkCd = 0.38 * swingK() * tk;
         G.stam = Math.max(0, G.stam - swordCost());
@@ -10247,6 +10255,33 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         }
         pz.atk = { bh, bl, wl, gd };
         return pz;
+    }
+    function bladeSegWorld(P, pz, u) {
+        const g = atkGeo(P, pz, u, swLen() + 3), s = P.h / 40, f = P.face < 0 ? -1 : 1, ox = P.x + P.w / 2, oy = P.y + P.h;
+        return [[ox + g[1][0] * s * f, oy + g[1][1] * s], [ox + g[0][0] * s * f, oy + g[0][1] * s]];
+    }
+    function segHitsRect(a, b, x1, y1, x2, y2) {
+        let t0 = 0, t1 = 1;
+        const dx = b[0] - a[0], dy = b[1] - a[1];
+        const cl = (p, q) => {
+            if (p === 0)
+                return q >= 0;
+            const r = q / p;
+            if (p < 0) {
+                if (r > t1)
+                    return false;
+                if (r > t0)
+                    t0 = r;
+            }
+            else {
+                if (r < t0)
+                    return false;
+                if (r < t1)
+                    t1 = r;
+            }
+            return true;
+        };
+        return cl(-dx, a[0] - x1) && cl(dx, x2 - a[0]) && cl(-dy, a[1] - y1) && cl(dy, y2 - a[1]);
     }
     function atkGeo(P, pz, u, L) {
         const k = atkKey(P, u), a = pz.atk;
@@ -16359,7 +16394,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 const gap = he.x - (P.x + P.w);
                 if (P.ground && gap < 130)
                     jump();
-                else if (!P.ground && gap < swordRange() + 20 && !(P.atk > 0))
+                else if (!P.ground && gap < 12 && !(P.atk > 0))
                     attack();
             }
         }

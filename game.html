@@ -1330,7 +1330,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v5.05" data-en="Prototype v5.05">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v5.06" data-en="Prototype v5.06">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -5605,7 +5605,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 P.x = ex1 + 4 - P.w;
                 P.blocked = true;
             }
-            if (P.atk > 0 && ex1 < swordR && ex2 > swordL && py2 > ey1 - swordVT() && py1 < e.y && (!airSegs || airSegs.some(sg => segHitsRect(sg[0], sg[1], ex1 - 5, ey1 - 5, ex2 + 5, e.y)))) {
+            if (P.atk > 0 && (!P.atkAir || atkU(P) <= ATK_ACTIVE) && ex1 < swordR && ex2 > swordL && py2 > ey1 - swordVT() && py1 < e.y && (!airSegs || airSegs.some(sg => segHitsRect(sg[0], sg[1], ex1 - 5, ey1 - 5, ex2 + 5, e.y)))) {
                 const wasAlive = e.alive, cl0 = e.clang || 0;
                 kill(e, "sword");
                 if ((wasAlive && !e.alive) || (e.clang || 0) > cl0) {
@@ -5682,6 +5682,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             if (P.atk > (a.castle ? 0.05 : 0) && arrowSweptRight >= arrowBladeLeft + (arrowBladeFace < 0 ? castleTrim : 0) && arrowSweptLeft <= arrowBladeRight - (arrowBladeFace < 0 ? 0 : castleTrim) &&
                 arrowSweptBottom >= P.y - 18 && arrowSweptTop <= P.y + P.h + 12) {
                 a.dead = true;
+                P.atkCd = 0;
                 burst(G, a.x, a.y, "#ffffff", 8, 140);
                 for (let i = 0; i < 2; i++)
                     G.parts.push({ x: a.x, y: a.y, vx: rand(-60, 120), vy: rand(-240, -120), life: 0.6, max: 0.6, color: "#8a5a2b", r: 3 });
@@ -10198,8 +10199,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     }
     const ATK_A = [
         [0, 3.25, 0.35, 4.05, -0.05, -0.6, 0.9, 1.0],
-        [0.3, 0.95, 0.12, 0.72, 0.6, 3.2, -1.45, 0.3],
-        [0.62, 0.85, 0.28, 0.6, 0.55, 2.8, -1.3, 0.4],
+        [0.3, 0.75, 0.1, 0.36, 0.6, 3.2, -1.45, 0.3],
+        [0.62, 0.7, 0.22, 0.32, 0.55, 2.8, -1.3, 0.4],
         [1, 1.25, 0.75, 2.25, 0.3, 0, -0.4, 0.7]
     ];
     const ATK_B = [
@@ -10217,6 +10218,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     ];
     const E_SS = t => t * t * (3 - 2 * t), E_OQ = t => 1 - (1 - t) * (1 - t), E_ST = t => 1 - Math.pow(1 - t, 2.4), E_LIN = t => t;
     const ATK_SET = [{ K: ATK_A, E: [E_ST, E_OQ, E_SS] }, { K: ATK_B, E: [E_ST, E_OQ, E_SS] }, { K: ATK_C, E: [E_LIN, E_OQ, E_OQ, E_SS], side: 1 }];
+    const ATK_ACTIVE = 0.4;
     const rawAtkU = P => clamp(1 - P.atk / (P.atkDur || 0.34), 0, 1);
     const atkU = P => { const u = rawAtkU(P); return !P.atkDraw ? u : u < DRAW_U ? 0 : (u - DRAW_U) / (1 - DRAW_U); };
     function atkKey(P, u) {
@@ -16385,16 +16387,35 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         else if (dist < 65)
             move(-towards);
     }
+    function botAirReach(P, e) {
+        if (Math.abs(e.x - (P.x + P.w)) > 120)
+            return false;
+        const dur = 0.34 * swingK() * (G.tired ? 1.4 : 1), vx = P.blocked ? 0 : runSpeed(), g = G.grav, draw = !P.swOut || P.sheath > 0;
+        for (let k = 1; k <= 12; k++) {
+            const ur = 0.55 * k / 12, t = ur * dur;
+            const Q = Object.assign({}, P, { x: P.x + vx * t, y: P.y + P.vy * t + 0.5 * g * t * t, vy: P.vy + g * t, atk: dur * (1 - ur), atkDur: dur, atkN: 0, atkDraw: draw, ground: false, atkAir: true, swOut: true, drawT: 0, sheath: 0, throwT: 0, aim: null });
+            const uc = atkU(Q);
+            if (uc > ATK_ACTIVE)
+                break;
+            const pz = getPose(Q, false);
+            if (!pz.atk)
+                return false;
+            const sg = bladeSegWorld(Q, pz, uc);
+            if (segHitsRect(sg[0], sg[1], e.x - 5, e.y - e.h - 5, e.x + e.w + 5, e.y))
+                return true;
+        }
+        return false;
+    }
     function autoDemoRun(dt) {
         const P = G.player;
         leftHeld = rightHeld = jumpHeld = glideKey = false;
         if (!P.hkMode) {
-            const he = G.enemies.find(e => e.hold && e.alive && Math.abs(e.y - (P.y + P.h)) < 60 && e.x - (P.x + P.w) > -10 && e.x - (P.x + P.w) < 170);
+            const he = G.enemies.find(e => e.hold && e.alive && Math.abs(e.y - (P.y + P.h)) < 110 && e.x - (P.x + P.w) > -10 && e.x - (P.x + P.w) < 170);
             if (he) {
                 const gap = he.x - (P.x + P.w);
                 if (P.ground && gap < 130)
                     jump();
-                else if (!P.ground && gap < 12 && !(P.atk > 0))
+                else if (!P.ground && gap < 14 && botAirReach(P, he) && !(P.atk > 0))
                     attack();
             }
         }
@@ -16613,8 +16634,9 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             .sort((a, b) => a.x - b.x);
         const enemy = enemies[0];
         const dEnemy = enemy ? enemy.x - edgeX : Infinity;
-        if (enemy && dEnemy < swordReach + 10 &&
-            dEnemy > -15 && P.atk <= 0 &&
+        const airReach = !enemy || P.ground || botAirReach(P, enemy);
+        if (enemy && dEnemy < swordReach + 10 && airReach &&
+            dEnemy > -15 && (P.atk <= 0 || (P.atkAir && atkU(P) > ATK_ACTIVE && P.atkCd <= 0.035)) &&
             (P.atkCd <= 0.035 || P.atkCd < 0.2) &&
             G.t >= autoDemo.nextAttack) {
             attack();

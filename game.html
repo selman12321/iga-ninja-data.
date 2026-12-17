@@ -1330,7 +1330,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v5.03" data-en="Prototype v5.03">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v5.04" data-en="Prototype v5.04">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -4693,7 +4693,102 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             S.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, life: rand(0.35, 0.7), max: 0.7, color, r: rand(1.5, 3.5) });
         }
     }
+    function swordHitFx(x, y, face, flashE) {
+        const rr = (a, b) => a + Math.random() * (b - a);
+        G.hitFx = G.hitFx || [];
+        G.hitFx.push({ x, y, t: 0, life: 0.14, rot: rr(0, Math.PI), col: rr(0, 1) < 0.5 ? 1 : 0 });
+        for (let i = 0; i < 7; i++) {
+            const a = rr(-1.15, 1.15) + (face < 0 ? Math.PI : 0), sp = rr(170, 400);
+            G.parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 90, life: rr(0.16, 0.3), max: 0.3, color: i % 3 ? "#fff1a8" : "#ffffff", r: rr(1.1, 1.8), spark: 1 });
+        }
+        if (flashE)
+            flashE.whiteUntil = G.t + 0.065;
+    }
+    let WFX = null;
+    function drawWhiteFlash(fn, x0, y0, bw, bh) {
+        const main = ctx, T0 = main.getTransform ? main.getTransform() : null;
+        if (!T0) {
+            fn();
+            return;
+        }
+        if (!WFX || WFX.width !== cv.width || WFX.height !== cv.height) {
+            WFX = document.createElement("canvas");
+            WFX.width = cv.width;
+            WFX.height = cv.height;
+            WFX.g = WFX.getContext("2d");
+        }
+        const w = WFX.g, tp = (x, y) => [T0.a * x + T0.c * y + T0.e, T0.b * x + T0.d * y + T0.f], p0 = tp(x0, y0), p1 = tp(x0 + bw, y0 + bh);
+        const dx = Math.max(0, Math.floor(Math.min(p0[0], p1[0]))), dy = Math.max(0, Math.floor(Math.min(p0[1], p1[1])));
+        const dw = Math.min(cv.width, Math.ceil(Math.max(p0[0], p1[0]))) - dx, dh = Math.min(cv.height, Math.ceil(Math.max(p0[1], p1[1]))) - dy;
+        if (dw <= 0 || dh <= 0) {
+            fn();
+            return;
+        }
+        w.setTransform(1, 0, 0, 1, 0, 0);
+        w.globalCompositeOperation = "source-over";
+        w.globalAlpha = 1;
+        w.clearRect(dx, dy, dw, dh);
+        w.setTransform(T0);
+        ctx = w;
+        try {
+            fn();
+        }
+        finally {
+            ctx = main;
+        }
+        w.setTransform(1, 0, 0, 1, 0, 0);
+        w.globalAlpha = 1;
+        w.globalCompositeOperation = "source-atop";
+        w.fillStyle = "#ffffff";
+        w.fillRect(dx, dy, dw, dh);
+        w.globalCompositeOperation = "source-over";
+        main.save();
+        main.setTransform(1, 0, 0, 1, 0, 0);
+        main.drawImage(WFX, dx, dy, dw, dh, dx, dy, dw, dh);
+        main.restore();
+    }
+    function drawHitFx(S, cam) {
+        if (!S.hitFx || !S.hitFx.length)
+            return;
+        for (const h of S.hitFx) {
+            const k = Math.min(1, h.t / h.life), al = 1 - k * k, r = 3.5 + 9 * Math.sin(Math.min(1, k * 2.4) * Math.PI / 2);
+            ctx.save();
+            ctx.translate(h.x - cam, h.y);
+            ctx.globalAlpha = al;
+            const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 1.4);
+            g.addColorStop(0, "rgba(255,255,255,1)");
+            g.addColorStop(0.35, h.col ? "rgba(255,236,150,.8)" : "rgba(255,255,255,.75)");
+            g.addColorStop(1, "rgba(255,220,110,0)");
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 1.4, 0, 7);
+            ctx.fill();
+            ctx.rotate(h.rot);
+            ctx.fillStyle = "#ffffff";
+            for (const [L, q] of [[r * 1.9, r * 0.2], [r * 1.1, r * 0.16]]) {
+                ctx.beginPath();
+                ctx.moveTo(-L, 0);
+                ctx.lineTo(-q, -q);
+                ctx.lineTo(0, -L);
+                ctx.lineTo(q, -q);
+                ctx.lineTo(L, 0);
+                ctx.lineTo(q, q);
+                ctx.lineTo(0, L);
+                ctx.lineTo(-q, q);
+                ctx.closePath();
+                ctx.fill();
+                ctx.rotate(Math.PI / 4);
+            }
+            ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+    }
     function updParts(S, dt) {
+        if (S.hitFx && S.hitFx.length) {
+            for (const h of S.hitFx)
+                h.t += dt;
+            S.hitFx = S.hitFx.filter(h => h.t < h.life);
+        }
         for (const p of S.parts) {
             p.life -= dt;
             p.vy += 600 * dt;
@@ -5504,7 +5599,12 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 P.blocked = true;
             }
             if (P.atk > 0 && ex1 < swordR && ex2 > swordL && py2 > ey1 - swordVT() && py1 < e.y) {
+                const wasAlive = e.alive, cl0 = e.clang || 0;
                 kill(e, "sword");
+                if ((wasAlive && !e.alive) || (e.clang || 0) > cl0) {
+                    const hx = swordFace > 0 ? Math.max(ex1 + 3, Math.min(ex1 + e.w * 0.4, swordR)) : Math.min(ex2 - 3, Math.max(ex2 - e.w * 0.4, swordL)), hy = clamp(P.y + P.h * 0.45, ey1 + 8, e.y - 8);
+                    swordHitFx(hx, hy, swordFace, e.alive ? null : e);
+                }
                 swordFxApply(e, swordFace);
                 continue;
             }
@@ -10164,7 +10264,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const O = [], I = [], lp = (A, B, k) => [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k];
         for (let i = 0; i <= N; i++) {
             const t = i / N, g = atkGeo(P, pz, ua + (ub - ua) * t, L + 3);
-            let f = 0.9 * (t < 0.82 ? Math.pow(Math.sin(Math.PI / 2 * t / 0.82), 0.7) : 1 - 0.3 * (t - 0.82) / 0.18) * (0.5 + 0.5 * fade);
+            let f = 0.58 * (t < 0.82 ? Math.pow(Math.sin(Math.PI / 2 * t / 0.82), 0.7) : 1 - 0.3 * (t - 0.82) / 0.18) * (0.5 + 0.5 * fade);
             if (i > 0 && i < N)
                 f *= 1 - (hash1(i * 3 + seed) > 0.6 ? 0.28 : 0.08) * hash1(i + seed);
             O.push(g[0]);
@@ -12066,7 +12166,10 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             const sx = e.x - cam;
             if (sx < -60 || sx > W + 60)
                 continue;
-            drawEnemy(e, sx);
+            if (e.whiteUntil > S.t)
+                drawWhiteFlash(() => drawEnemy(e, sx), sx + e.w / 2 - 120, e.y + (e.fall || 0) - 200, 240, 250);
+            else
+                drawEnemy(e, sx);
         }
         drawTowerFronts(S, cam);
         if (!S.dead && !S.hidePlayer && !(S.inv > 0 && !S.player.bossGrab && !(S.player.bossLaunch && ["grabThrow", "cornerRicochet", "cornerRicochetEnd"].includes(S.player.bossLaunch.type)) && Math.floor(T * 12) % 2) && (ctx.globalAlpha = S.entering > 0 ? Math.min(1, S.entering / 0.6) : 1))
@@ -12094,14 +12197,28 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         drawExtras(S, cam);
         drawWaves(S, cam);
         drawHazards(S, cam);
-        drawBoss(S, cam);
+        if (S.boss && S.boss.whiteUntil > S.t)
+            drawWhiteFlash(() => drawBoss(S, cam), S.boss.x - cam + S.boss.w / 2 - 160, S.boss.y + (S.boss.yoff || 0) - 260, 320, 300);
+        else
+            drawBoss(S, cam);
         drawExtras2(S, cam);
         for (const p of S.parts) {
             ctx.globalAlpha = Math.max(0, p.life / p.max);
+            if (p.spark) {
+                ctx.strokeStyle = p.color;
+                ctx.lineWidth = p.r;
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                ctx.moveTo(p.x - cam - p.vx * 0.022, p.y - p.vy * 0.022);
+                ctx.lineTo(p.x - cam, p.y);
+                ctx.stroke();
+                continue;
+            }
             ctx.fillStyle = p.color;
             ctx.fillRect(p.x - cam - p.r / 2, p.y - p.r / 2, p.r, p.r);
         }
         ctx.globalAlpha = 1;
+        drawHitFx(S, cam);
         ctx.restore();
         if (S.shake > 0)
             S.shake = Math.max(0, S.shake - 0.6);
@@ -13794,6 +13911,10 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             B.x = clamp(B.x - B.face * 14, G.arena.x0 + 4, G.arena.x1 - B.w - 4);
         G.shake = Math.max(G.shake, 4);
         burst(G, B.x + B.w / 2, B.y - 40 + B.yoff, "#ffffff", 10, 200);
+        if (how === "sword") {
+            const sd = G.player.x + G.player.w / 2 < B.x + B.w / 2 ? -1 : 1;
+            swordHitFx(B.x + B.w / 2 + sd * B.w * 0.32, B.y - 40 + B.yoff, -sd, B);
+        }
         addText(B.x + B.w / 2, B.y - B.h - 12 + B.yoff, bossDmg > 1 ? "-2" : "-1", bossDmg > 1 ? "#ffd34d" : "#ff6b6b");
         beep(240, 0.12, "square", 0.05, -120);
         if (B.state === "idle" || B.state === "recover") {
@@ -15650,7 +15771,10 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             const sx = e.x - cam;
             if (sx < -60 || sx > W + 60)
                 continue;
-            drawEnemy(e, sx);
+            if (e.whiteUntil > S.t)
+                drawWhiteFlash(() => drawEnemy(e, sx), sx + e.w / 2 - 120, e.y + (e.fall || 0) - 200, 240, 250);
+            else
+                drawEnemy(e, sx);
         }
         drawTowerFronts(S, cam);
         if (!S.dead && !S.hidePlayer && !(S.inv > 0 && !S.player.bossGrab && !(S.player.bossLaunch && ["grabThrow", "cornerRicochet", "cornerRicochetEnd"].includes(S.player.bossLaunch.type)) && Math.floor(T * 12) % 2) && (ctx.globalAlpha = S.entering > 0 ? Math.min(1, S.entering / 0.6) : 1))
@@ -15856,14 +15980,28 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         drawExtras(S, cam);
         drawWaves(S, cam);
         drawHazards(S, cam);
-        drawBoss(S, cam);
+        if (S.boss && S.boss.whiteUntil > S.t)
+            drawWhiteFlash(() => drawBoss(S, cam), S.boss.x - cam + S.boss.w / 2 - 160, S.boss.y + (S.boss.yoff || 0) - 260, 320, 300);
+        else
+            drawBoss(S, cam);
         drawExtras2(S, cam);
         for (const p of S.parts) {
             ctx.globalAlpha = Math.max(0, p.life / p.max);
+            if (p.spark) {
+                ctx.strokeStyle = p.color;
+                ctx.lineWidth = p.r;
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                ctx.moveTo(p.x - cam - p.vx * 0.022, p.y - p.vy * 0.022);
+                ctx.lineTo(p.x - cam, p.y);
+                ctx.stroke();
+                continue;
+            }
             ctx.fillStyle = p.color;
             ctx.fillRect(p.x - cam - p.r / 2, p.y - p.r / 2, p.r, p.r);
         }
         ctx.globalAlpha = 1;
+        drawHitFx(S, cam);
         ctx.restore();
         if (S.shake > 0)
             S.shake = Math.max(0, S.shake - 0.6);

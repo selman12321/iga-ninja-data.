@@ -1330,7 +1330,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v4.97" data-en="Prototype v4.97">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v4.98" data-en="Prototype v4.98">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -5072,6 +5072,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             P.y += P.vy * dt;
         P.atk = Math.max(0, P.atk - dt);
         P.atkCd = Math.max(0, P.atkCd - dt);
+        swordUpdate(P, dt);
         if (P.atkQueue > 0)
             P.atkQueue = Math.max(0, P.atkQueue - dt);
         if (P.atkQueue > 0 && P.atkCd <= 0 && G.mode !== "bicak")
@@ -6835,6 +6836,10 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const tk = G.tired ? 1.4 : 1;
         P.atk = 0.34 * swingK() * tk;
         P.atkDur = P.atk;
+        P.atkDraw = !P.swOut || (P.sheath > 0 && P.sheath < SHEATH_T * 0.25);
+        P.swOut = true;
+        P.sheath = 0;
+        P.swHold = SW_HOLD;
         P.atkN = !P.ground || P.vy < -40 ? 0 : G.t - (P.atkT0 == null ? -9 : P.atkT0) < 0.75 && P.atkN === 2 ? 1 : 2;
         P.atkT0 = G.t;
         P.atkAir = !P.ground;
@@ -9833,7 +9838,114 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const pz = getPoseBase(P, still);
         if (!still && P.aim != null)
             pz.arms = [pz.arms[0], [P.aim, 0.12]];
+        if (!still && P.swOut && !swSpecial(P))
+            swordPose(P, pz);
         return pz;
+    }
+    const SW_HOLD = 0.7, SHEATH_T = 0.45, DRAW_U = 0.2, SW_GUARD = [1.25, 0.75], SW_GUARD_B = 2.2;
+    const swSpecial = P => P.slide > 0 || P.rope || P.grab || P.hkMode || P.roll > 0 || (P.kick > 0) || P.gliding || P.bflip > 0 || P.quakeDown || P.spin > 0 || P.bossGrab || P.bossLaunch || G.dead;
+    function swordUpdate(P, dt) {
+        if (!P.swOut)
+            return;
+        if (swSpecial(P) && !(P.atk > 0)) {
+            P.swOut = false;
+            P.sheath = 0;
+            return;
+        }
+        if (P.atk > 0) {
+            P.swHold = SW_HOLD;
+            P.sheath = 0;
+            return;
+        }
+        if (P.sheath > 0) {
+            P.sheath -= dt;
+            if (P.sheath <= 0) {
+                P.sheath = 0;
+                P.swOut = false;
+            }
+            return;
+        }
+        P.swHold = (P.swHold || 0) - dt;
+        if (P.swHold <= 0)
+            P.sheath = SHEATH_T;
+    }
+    const swLen = () => 22 * (swordSt() ? swordSt()[1] : 1);
+    const E_S = t => t * t * (3 - 2 * t);
+    function sayaGeo(pz) {
+        const hip = [pz.hip[0] * KH, pz.hip[1] * KH], ln = pz.lean, sh = [hip[0] + Math.sin(ln) * SK.to, hip[1] - Math.cos(ln) * SK.to];
+        const dn = [-Math.sin(ln), Math.cos(ln)], bk = [-Math.cos(ln), -Math.sin(ln)], t = 0.16;
+        const b1 = [sh[0] + bk[0] * 7 - dn[0] * 1.5, sh[1] + bk[1] * 7 - dn[1] * 1.5], D = [dn[0] * Math.cos(t) - bk[0] * Math.sin(t), dn[1] * Math.cos(t) - bk[1] * Math.sin(t)];
+        return { sh, M: b1, D, a: Math.atan2(D[0], D[1]), G: [b1[0] - D[0] * 3.6, b1[1] - D[1] * 3.6], H: [b1[0] - D[0] * 6, b1[1] - D[1] * 6] };
+    }
+    function armIK(sh, T) {
+        const ua = SK.ua, fa = SK.fa, dx = T[0] - sh[0], dy = T[1] - sh[1];
+        const d = clamp(Math.hypot(dx, dy), Math.abs(ua - fa) + 0.05, ua + fa - 0.05), th = Math.atan2(dx, dy);
+        const al = Math.acos(clamp((ua * ua + d * d - fa * fa) / (2 * ua * d), -1, 1)), Hc = pt(sh, th, d);
+        let best = null;
+        for (const sg of [-1, 1]) {
+            const s = th + sg * al, E = pt(sh, s, ua);
+            let e = Math.atan2(Hc[0] - E[0], Hc[1] - E[1]) - s;
+            while (e > Math.PI) e -= 2 * Math.PI;
+            while (e <= -Math.PI) e += 2 * Math.PI;
+            if (!best || e > best[1])
+                best = [s, e];
+        }
+        return best;
+    }
+    const lerpA = (a, b, k) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * k; };
+    const lerpArm = (A, B, k) => [lerpA(A[0], B[0], k), A[1] + (B[1] - A[1]) * k];
+    function swordPose(P, pz) {
+        const bl = swLen();
+        if (P.atk > 0) {
+            if (!P.atkDraw || !pz.atk)
+                return;
+            const r = rawAtkU(P) / DRAW_U;
+            if (r >= 1)
+                return;
+            const g = sayaGeo(pz), k = atkKey(P, 0.12), W = [k[0], k[1]];
+            if (r < 0.45) {
+                const q = E_S(r / 0.45), T = [g.G[0] + (g.H[0] - g.G[0]) * q, g.G[1] + (g.H[1] - g.G[1]) * q];
+                pz.arms[1] = armIK(g.sh, T);
+                pz.blade = g.a;
+                pz.bladeAbs = 2.6 + 5.5 * q;
+            }
+            else {
+                const q = E_S((r - 0.45) / 0.55);
+                pz.arms[1] = lerpArm(armIK(g.sh, g.H), W, q);
+                pz.blade = lerpA(g.a, k[2], q);
+                pz.bladeAbs = 8.1 + (bl * k[7] - 8.1) * q * q;
+            }
+            pz.bladeL = 1;
+            pz.drawing = 1;
+            return;
+        }
+        const g = sayaGeo(pz);
+        if (P.sheath > 0) {
+            const q = 1 - P.sheath / SHEATH_T;
+            if (q < 0.4) {
+                const k = E_S(q / 0.4);
+                pz.arms[1] = lerpArm(SW_GUARD, armIK(g.sh, g.H), k);
+                pz.blade = lerpA(SW_GUARD_B, g.a, k);
+                pz.bladeAbs = bl + (8.1 - bl) * Math.sqrt(k);
+            }
+            else if (q < 0.75) {
+                const k = E_S((q - 0.4) / 0.35), T = [g.H[0] + (g.G[0] - g.H[0]) * k, g.H[1] + (g.G[1] - g.H[1]) * k];
+                pz.arms[1] = armIK(g.sh, T);
+                pz.blade = g.a;
+                pz.bladeAbs = 8.1 - 5.5 * k;
+            }
+            else {
+                const k = E_S((q - 0.75) / 0.25);
+                pz.arms[1] = lerpArm(armIK(g.sh, g.G), pz.arms[1], k);
+                pz.sheathed = 1;
+                return;
+            }
+            pz.drawing = 1;
+            return;
+        }
+        pz.arms[1] = SW_GUARD.slice();
+        pz.blade = SW_GUARD_B;
+        pz.bladeL = 1;
     }
     function getPoseBase(P, still) {
         if (still)
@@ -9894,7 +10006,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         if (P.atk > 0)
             atkPose(P, pz, 1);
         if (P.throwT > 0)
-            pz.arms[1] = [1.45 + (P.throwT / 0.2) * -0.9, 0.15];
+            pz.arms[P.swOut ? 0 : 1] = [1.45 + (P.throwT / 0.2) * -0.9, 0.15];
         return pz;
     }
     const ATK_A = [
@@ -9921,7 +10033,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     ];
     const E_OC = t => 1 - (1 - t) * (1 - t) * (1 - t), E_SS = t => t * t * (3 - 2 * t), E_OQ = t => 1 - (1 - t) * (1 - t), E_IQ = t => t * t;
     const ATK_SET = [{ K: ATK_A, E: [E_OC, E_SS, E_OQ, E_SS] }, { K: ATK_B, E: [E_OC, E_SS, E_OQ, E_SS] }, { K: ATK_C, E: [E_OC, E_IQ, E_OQ, E_OQ, E_SS], side: 1 }];
-    const atkU = P => clamp(1 - P.atk / (P.atkDur || 0.34), 0, 1);
+    const rawAtkU = P => clamp(1 - P.atk / (P.atkDur || 0.34), 0, 1);
+    const atkU = P => { const u = rawAtkU(P); return !P.atkDraw ? u : u < DRAW_U ? 0.12 * u / DRAW_U : 0.12 + (u - DRAW_U) * 0.88 / (1 - DRAW_U); };
     function atkKey(P, u) {
         const S = ATK_SET[P.atkN || 0], K = S.K;
         let i = 0;
@@ -9997,7 +10110,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         edge(Math.round(N * 0.45), 1.3, "#ffffff", 0.95);
         c.restore();
     }
-    function drawKatana(c, h, a, L, night, edgeS, u, lf) {
+    function drawKatana(c, h, a, L, night, edgeS, u, lf, bare) {
         lf = lf || 1;
         const n = [Math.cos(a), -Math.sin(a)], tip = pt(h, a, L), base = pt(h, a, 2.6 * lf), mid = pt(h, a, 2.6 * lf + (L - 2.6 * lf) * 0.55);
         const ctrl = [mid[0] + n[0] * 1.7 * edgeS * lf, mid[1] + n[1] * 1.7 * edgeS * lf];
@@ -10010,7 +10123,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             c.stroke();
         };
         c.lineCap = "round";
-        const hb = pt(h, a, -6.2 * lf), he = pt(h, a, -2.8 * lf);
+        const hb = pt(h, a, -6.2 * lf), he = pt(h, a, (bare ? 2.6 : -2.8) * lf);
         if (!night)
             limb(c, hb, he, 4.2, "#1a120a");
         limb(c, hb, he, 2.6, "#2b2645");
@@ -10018,10 +10131,12 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         c.beginPath();
         c.arc(hb[0], hb[1], 1.1, 0, 7);
         c.fill();
-        if (!night)
-            curve(3.9, "#1a120a", 0);
-        curve(2.4, "#cfd7e6", 0);
-        curve(0.9, "#ffffff", 0.75 * edgeS);
+        if (L > 2.8 * lf) {
+            if (!night)
+                curve(3.9, "#1a120a", 0);
+            curve(2.4, "#cfd7e6", 0);
+            curve(0.9, "#ffffff", 0.75 * edgeS);
+        }
         const g0 = [base[0] + n[0] * 2.7, base[1] + n[1] * 2.7], g1 = [base[0] - n[0] * 2.7, base[1] - n[1] * 2.7];
         if (!night)
             limb(c, g0, g1, 3.4, "#1a120a");
@@ -10115,6 +10230,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         c.fillStyle = st.sash;
         c.fillRect(-6.2, -3.6, 12.4, 3.4);
         c.restore();
+        if (st.onBack)
+            st.onBack();
         part((o, k) => { c.fillStyle = k || (st.face ? st.skin : st.body); c.beginPath(); c.arc(head[0], head[1], HR + o / 2, 0, 7); c.fill(); });
         c.save();
         c.translate(head[0], head[1]);
@@ -10205,18 +10322,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         }
         const pz = getPose(P, still), night = MAP !== "col";
         const hip = [pz.hip[0] * KH, pz.hip[1] * KH], sh = [hip[0] + Math.sin(pz.lean) * SK.to, hip[1] - Math.cos(pz.lean) * SK.to];
-        {
-            c.lineCap = "round";
-            const b0 = [hip[0] - Math.cos(pz.lean) * 6, hip[1] - Math.sin(pz.lean) * 6 + 1], b1 = [sh[0] + Math.cos(pz.lean) * 5 + Math.sin(pz.lean) * 4, sh[1] + Math.sin(pz.lean) * 5 - Math.cos(pz.lean) * 4];
-            if (!night)
-                limb(c, b0, b1, 6, "#1a120a");
-            limb(c, b0, b1, 3.2, "#2b2645");
-            const dx = b1[0] - b0[0], dy = b1[1] - b0[1], L = Math.hypot(dx, dy);
-            if (!(P.atk > 0))
-                limb(c, b1, [b1[0] + dx / L * 5, b1[1] + dy / L * 5], 2.2, "#c9b27a");
-            else
-                limb(c, b1, [b1[0] + dx / L * 1.2, b1[1] + dy / L * 1.2], 3.6, "#c9a04a");
-        }
+        const saya = sayaGeo(pz), sayaOn = still || !P.swOut || pz.sheathed;
         if (P.atk > 0 && pz.atk && !still)
             drawSlashTrail(c, P, pz, atkU(P), 22 * (swordSt() ? swordSt()[1] : 1), col);
         if (night) {
@@ -10243,7 +10349,21 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             c.stroke();
             c.restore();
         }
-        const J = drawHuman(c, pz, NINJA_ST(col, cs));
+        const nst = NINJA_ST(col, cs);
+        nst.onBack = () => {
+            const g = saya, sl = swLen() * 0.9, E = [g.M[0] + g.D[0] * sl, g.M[1] + g.D[1] * sl];
+            c.save();
+            c.shadowBlur = 0;
+            c.lineCap = "round";
+            if (!night)
+                limb(c, g.M, E, 6.4, "#1a120a");
+            limb(c, g.M, E, 3.8, "#8e2a22");
+            limb(c, [g.M[0] + g.D[0] * 3, g.M[1] + g.D[1] * 3], [E[0] - g.D[0] * 3, E[1] - g.D[1] * 3], 0.9, "rgba(255,220,200,.35)");
+            limb(c, [E[0] - g.D[0] * 2.6, E[1] - g.D[1] * 2.6], E, 4, "#e0b44a");
+            limb(c, g.M, [g.M[0] + g.D[0] * 1.4, g.M[1] + g.D[1] * 1.4], 4.2, "#e0b44a");
+            c.restore();
+        };
+        const J = drawHuman(c, pz, nst);
         c.shadowBlur = 0;
         if (!night) {
             c.strokeStyle = "#1a120a";
@@ -10273,9 +10393,11 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         }
         c.lineWidth = 3.2;
         tail();
-        if (P.atk > 0) {
-            const a = pz.blade != null ? pz.blade : pz.arms[1][0] + pz.arms[1][1], bl = 22 * (swordSt() ? swordSt()[1] : 1);
-            drawKatana(c, J.hf, a, bl * (pz.bladeL || 1), night, P.atkN === 1 ? 1 : -1, pz.atk ? atkU(P) : 0, pz.bladeL || 1);
+        if (sayaOn)
+            drawKatana(c, saya.G, saya.a, 2.6, night, -1, 0, 1, true);
+        if (!still && !pz.sheathed && (P.atk > 0 || (P.swOut && pz.blade != null))) {
+            const a = pz.blade != null ? pz.blade : pz.arms[1][0] + pz.arms[1][1], bl = swLen(), abs = pz.bladeAbs != null;
+            drawKatana(c, J.hf, a, abs ? pz.bladeAbs : bl * (pz.bladeL || 1), night, P.atkN === 1 ? 1 : -1, P.atk > 0 && pz.atk && !pz.drawing ? atkU(P) : 0, abs ? 1 : (pz.bladeL || 1));
         }
         c.restore();
     }

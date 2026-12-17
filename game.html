@@ -1330,7 +1330,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v5.09" data-en="Prototype v5.09">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v5.10" data-en="Prototype v5.10">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -4787,6 +4787,11 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         }
         ctx.globalAlpha = 1;
     }
+    function deadSwing(dt) {
+        for (const e of G.enemies)
+            if (e.alive && e.sa > 0 && (e.type === "sword" || e.type === "spear"))
+                e.sa = Math.max(0, e.sa - dt);
+    }
     function updParts(S, dt) {
         if (S.hitFx && S.hitFx.length) {
             for (const h of S.hitFx)
@@ -4855,7 +4860,41 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         burst(G, P.x + P.w / 2, P.y + 20, "#f3e6c4", 10, 200);
         beep(220, 0.35, "sawtooth", 0.06, -170);
     }
+    function catchPlayer(e, P) {
+        const s0 = e.type === "spear" ? 0.34 : 0.3, ef = e.vx > 0 ? 1 : -1;
+        e.sa = e.sa > 0.2 ? Math.min(e.sa, s0) : s0;
+        e.hz = null;
+        G.caught = e;
+        G.caughtFx = { x0: P.x, y0: P.y, x1: ef < 0 ? Math.min(P.x, e.x - P.w - 14) : Math.max(P.x, e.x + e.w + 14), y1: Math.max(P.y, e.y - P.h), s0: e.sa };
+        beep(300, 0.08, "sawtooth", 0.03, 150);
+    }
+    function caughtTick(dt) {
+        const e = G.caught, P = G.player;
+        G.t += dt;
+        updParts(G, dt);
+        if (!e.alive || e.ko) {
+            G.caught = null;
+            return;
+        }
+        e.sa -= dt;
+        const c = G.caughtFx;
+        if (c) {
+            const k = clamp(1 - (e.sa - 0.18) / Math.max(0.01, c.s0 - 0.18), 0, 1), q = k * k;
+            P.x = c.x0 + (c.x1 - c.x0) * q;
+            P.y = c.y0 + (c.y1 - c.y0) * q;
+        }
+        if (e.sa <= 0.18) {
+            G.caught = null;
+            G.caughtFx = null;
+            swordHitFx(P.x + P.w / 2, P.y + P.h * 0.45, e.vx > 0 ? 1 : -1, null);
+            die(e.msg, false, false, "enemy");
+        }
+    }
     function update(dt) {
+        if (G.caught) {
+            caughtTick(dt);
+            return;
+        }
         G.achT = (G.achT || 0) + dt;
         if (!G.mode) {
             stat("time", dt);
@@ -5135,6 +5174,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             }
             else
                 P.x += vx * dt;
+            P.vxNow = vx;
             if (P.x > G.cam + W * 0.62)
                 P.x = G.cam + W * 0.62;
             P.idle = Math.abs(vx) < 20;
@@ -5581,11 +5621,17 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             G.hidden = !G.dead && !(G.reveal > 0) && G.props.some(o => o.type === "tree" && pc > o.sh0 && pc < o.sh1 && Math.abs(feet - o.y) < 22);
             G.hideA = (G.hideA || 0) + ((G.hidden ? 1 : 0) - (G.hideA || 0)) * Math.min(1, dt * 8);
         }
-        let airSegs = null;
-        if (P.atk > 0 && P.atkAir && (P.atkN || 0) === 0) {
-            const pz = getPose(P, false), u1 = atkU(P), u0 = Math.min(u1, P.atkUPrev == null ? u1 : P.atkUPrev);
-            if (pz.atk)
-                airSegs = [u0, (u0 + u1) / 2, u1].map(u => bladeSegWorld(P, pz, u));
+        let airUs = null, airPz = null, airLive = true;
+        if (P.atk > 0 && P.atkAir) {
+            const u1 = atkU(P), u0 = Math.min(u1, P.atkUPrev == null ? u1 : P.atkUPrev);
+            airLive = u0 <= ATK_ACTIVE;
+            if ((P.atkN || 0) === 0) {
+                const pz = getPose(P, false), ue = Math.min(u1, ATK_ACTIVE);
+                if (pz.atk) {
+                    airPz = pz;
+                    airUs = airLive ? [u0, (u0 + ue) / 2, ue] : [];
+                }
+            }
             P.atkUPrev = u1;
         }
         for (const e of G.enemies) {
@@ -5609,7 +5655,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 P.x = ex1 + 4 - P.w;
                 P.blocked = true;
             }
-            if (P.atk > 0 && (!P.atkAir || atkU(P) <= ATK_ACTIVE) && ex1 < swordR && ex2 > swordL && py2 > ey1 - swordVT() && py1 < e.y && (!airSegs || airSegs.some(sg => segHitsRect(sg[0], sg[1], ex1, ey1, ex2, e.y)))) {
+            if (P.atk > 0 && airLive && ex1 < swordR && ex2 > swordL && py2 > ey1 - swordVT() && py1 < e.y && (!airUs || airUs.some(u => { const sg = bladeSegWorld(P, airPz, u); return segHitsRect(sg[0], sg[1], ex1, ey1, ex2, e.y); }))) {
                 const wasAlive = e.alive, cl0 = e.clang || 0;
                 kill(e, "sword");
                 if ((wasAlive && !e.alive) || (e.clang || 0) > cl0) {
@@ -5624,6 +5670,10 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 continue;
             }
             if (P.vy > 0 && px2 > ex1 - 3 && px1 < ex2 + 3 && py2 > ey1 - 6 && prevBottom <= ey1 + Math.max(16, P.vy * dt + 10) && py1 < e.y) {
+                if (e.hold && !e.ko && !(G.inv > 0) && !G.arena && !save.creator) {
+                    catchPlayer(e, P);
+                    return;
+                }
                 kill(e, "stomp");
                 P.vy = -560;
                 P.jumps = 1;
@@ -5666,6 +5716,10 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                     P.x = Math.min(P.x, e.x - P.w - 1);
                     P.blocked = true;
                     continue;
+                }
+                if ((e.type === "sword" || e.type === "spear") && !G.arena && !save.creator) {
+                    catchPlayer(e, P);
+                    return;
                 }
                 die(e.msg, false, false, e.type === "archer" ? "arrow" : "enemy");
                 if (G.dead)
@@ -7997,6 +8051,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     }
     function respawn() {
         const P = G.player, deathX = P.x;
+        G.caught = null;
         P.quakeDown = 0;
         G.qClock = 0;
         P.hk = null;
@@ -16404,10 +16459,10 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     function botAirReach(P, e) {
         if (Math.abs(e.x - (P.x + P.w)) > 120)
             return false;
-        const dur = 0.34 * swingK() * (G.tired ? 1.4 : 1), vx = P.blocked ? 0 : runSpeed(), g = G.grav, draw = !P.swOut || P.sheath > 0;
+        const dur = 0.34 * swingK() * (G.tired ? 1.4 : 1), vx = P.blocked ? 0 : Math.max(P.vxNow || runSpeed(), G.speed * 1.2), g = G.grav, draw = !P.swOut || P.sheath > 0;
         for (let k = 1; k <= 12; k++) {
             const ur = 0.55 * k / 12, t = ur * dur;
-            const Q = Object.assign({}, P, { x: P.x + vx * t, y: P.y + P.vy * t + 0.5 * g * t * t, vy: P.vy + g * t, atk: dur * (1 - ur), atkDur: dur, atkN: 0, atkDraw: draw, ground: false, atkAir: true, swOut: true, drawT: 0, sheath: 0, throwT: 0, aim: null });
+            const Q = Object.assign({}, P, { x: Math.min(P.x + vx * t, e.hold ? e.x + 4 - P.w : 1e9), y: Math.min(P.y + P.vy * t + 0.5 * g * t * t, e.y - P.h), vy: P.vy + g * t, atk: dur * (1 - ur), atkDur: dur, atkN: 0, atkDraw: draw, ground: false, atkAir: true, swOut: true, drawT: 0, sheath: 0, throwT: 0, aim: null });
             const uc = atkU(Q);
             if (uc > ATK_ACTIVE)
                 break;
@@ -16429,7 +16484,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 const gap = he.x - (P.x + P.w);
                 if (P.ground && gap < 130)
                     jump();
-                else if (!P.ground && gap < 14 && botAirReach(P, he) && !(P.atk > 0))
+                else if (!P.ground && !P.hk && botAirReach(P, he) && !(P.atk > 0))
                     attack();
             }
         }
@@ -16921,6 +16976,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 else if (!G.dead)
                     update(G.cine ? dt * 0.3 : dt);
                 else {
+                    deadSwing(dt);
                     updParts(G, dt);
                     G.deathT += dt;
                     if (G.deathT > 0.9)

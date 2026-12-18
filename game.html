@@ -1330,7 +1330,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v5.16" data-en="Prototype v5.16">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v5.17" data-en="Prototype v5.17">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -6005,6 +6005,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 }
             }
         }
+        if (P.knifeQ && (G.dead || P.throwT - dt <= THROW_T * (1 - THROW_REL)))
+            G.dead ? (P.knifeQ = null) : releaseKnife(P);
         P.throwT = Math.max(0, P.throwT - dt);
         P.throwCd = Math.max(0, P.throwCd - dt);
         for (const k of G.knives) {
@@ -7142,8 +7144,11 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         G.ammo--;
         if (G.mode !== "bicak")
             save.kn = Math.max(0, (save.kn || 0) - 1);
-        P.throwT = 0.2;
+        if (P.knifeQ)
+            releaseKnife(P);
         const ks = knifeSt();
+        P.throwSlide = P.slide > 0 && P.ground;
+        P.throwT = P.throwSlide ? 0.2 : THROW_T;
         P.throwCd = knifeCd(ks);
         stat("throw");
         if (!G.mode)
@@ -7151,10 +7156,20 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         if (G.ammo === 0)
             statMax("ammo0", 1);
         G.zThrow = (G.zThrow || 0) + 1;
-        const kf = G.arena && P.face < 0;
-        G.knives.push({ x: kf ? P.x - 6 : P.x + P.w, y: P.y + P.h - (P.slide > 0 && P.ground ? 9 : 19), vx: kf ? -620 * (ks ? ks[1] : 1) : (G.arena ? 620 : G.speed + 640) * (ks ? ks[1] : 1), pierce: !!(ks && ks[2]), air: !P.ground, kid: save.wEq.knife || "yildiz" });
-        playFx("throw");
+        P.knifeQ = { ks, air: !P.ground, kid: save.wEq.knife || "yildiz" };
+        if (P.throwSlide)
+            releaseKnife(P);
         setHud();
+    }
+    const THROW_T = 0.26, THROW_REL = 0.55;
+    function releaseKnife(P) {
+        const q = P.knifeQ;
+        if (!q)
+            return;
+        P.knifeQ = null;
+        const ks = q.ks, kf = G.arena && P.face < 0;
+        G.knives.push({ x: kf ? P.x - 6 : P.x + P.w, y: P.y + P.h - (P.slide > 0 && P.ground ? 9 : 19), vx: kf ? -620 * (ks ? ks[1] : 1) : (G.arena ? 620 : G.speed + 640) * (ks ? ks[1] : 1), pierce: !!(ks && ks[2]), air: q.air, kid: q.kid });
+        playFx("throw");
     }
     function pulseSlot(empty) { const el = $("knifeSlot"); el.classList.remove("pulse", "empty"); void el.offsetWidth; el.classList.add(empty ? "empty" : "pulse"); }
     function attack() {
@@ -10191,6 +10206,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             pz.arms = [pz.arms[0], [P.aim, 0.12]];
         if (!still && (P.swOut || P.drawT > 0) && !swSpecial(P))
             swordPose(P, pz);
+        if (!still && P.throwT > 0 && !P.throwSlide && !P.rope && !P.grab && !P.hkMode && !P.gliding && !(P.slide > 0 && P.ground))
+            throwPose(P, pz);
         if (!still && pz.blade != null && !pz.drawing && !pz.sheathed && !(P.throwT > 0) && (P.atk > 0 || P.swOut)) {
             const hip = [pz.hip[0] * KH, pz.hip[1] * KH], sh = [hip[0] + Math.sin(pz.lean) * SK.to, hip[1] - Math.cos(pz.lean) * SK.to];
             pz.arms[0] = armIK(sh, pt(handFK(pz, 1), pz.blade, -5.2 * (pz.bladeL || 1)));
@@ -10299,6 +10316,39 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     const lerpD = (a, b, k, dir) => { let t = b; if (dir > 0) { while (t < a) t += 2 * Math.PI; while (t - a > 2 * Math.PI) t -= 2 * Math.PI; } else { while (t > a) t -= 2 * Math.PI; while (a - t > 2 * Math.PI) t += 2 * Math.PI; } return a + (t - a) * k; };
     const lerpArmD = (A, B, k, dir) => [lerpD(A[0], B[0], k, dir), A[1] + (B[1] - A[1]) * k];
     const lerpP = (A, B, k) => [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k];
+    function throwPose(P, pz) {
+        const i = P.swOut || P.drawT > 0 ? 0 : 1, u = clamp(1 - P.throwT / THROW_T, 0, 1), g = sayaGeo(pz), sh = g.sh, ln = pz.lean;
+        const up = [Math.sin(ln), -Math.cos(ln)], bk = [-Math.cos(ln), -Math.sin(ln)];
+        const pouch = armIK(sh, [g.M[0] + g.D[0] * 7, g.M[1] + g.D[1] * 7]);
+        const wind = armIK(sh, [sh[0] + up[0] * 7.5 + bk[0] * 3.5, sh[1] + up[1] * 7.5 + bk[1] * 3.5]);
+        const fwd = [1.5, 0.12], base = pz.arms[i];
+        let A;
+        if (u < 0.32)
+            A = lerpArm(base, pouch, E_S(u / 0.32));
+        else if (u < 0.42)
+            A = pouch;
+        else if (u < THROW_REL)
+            A = lerpArm(pouch, wind, E_S((u - 0.42) / (THROW_REL - 0.42)));
+        else if (u < 0.7)
+            A = lerpArm(wind, fwd, E_S((u - THROW_REL) / (0.7 - THROW_REL)));
+        else
+            A = lerpArm(fwd, base, E_S((u - 0.7) / 0.3));
+        pz.arms[i] = A;
+        pz.knifeHand = u >= 0.38 && P.knifeQ ? i : null;
+        if (i === 0 && u < 0.75)
+            pz.a0Late = true;
+    }
+    function drawHandKnife(c, pz) {
+        const i = pz.knifeHand, A = pz.arms[i], h = handFK(pz, i), a = A[0] + A[1], d = [Math.sin(a), Math.cos(a)];
+        const old = ctx;
+        ctx = c;
+        try {
+            drawKunai(h[0] + d[0] * 3.5, h[1] + d[1] * 3.5, Math.atan2(d[1], d[0]), 0.75);
+        }
+        finally {
+            ctx = old;
+        }
+    }
     function handFK(pz, i) {
         const hip = [pz.hip[0] * KH, pz.hip[1] * KH], sh = [hip[0] + Math.sin(pz.lean) * SK.to, hip[1] - Math.cos(pz.lean) * SK.to], A = pz.arms[i], e = pt(sh, A[0], SK.ua);
         return pt(e, A[0] + A[1], SK.fa);
@@ -10433,8 +10483,6 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const pz = P.idle ? { hip: [0, -20], lean: 0.05, legs: [[-0.12, 0.15], [0.2, 0.3]], arms: [[-0.2, 0.5], [0.35, 0.9]] } : { hip: [0, -19.3 - 1.3 * Math.abs(Math.cos(ph))], lean: 0.3, legs, arms };
         if (P.atk > 0)
             atkPose(P, pz, 1);
-        if (P.throwT > 0)
-            pz.arms[P.swOut || P.drawT > 0 ? 0 : 1] = [1.45 + (P.throwT / 0.2) * -0.9, 0.15];
         return pz;
     }
     const ATK_A = [
@@ -10785,7 +10833,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         };
         const arm = (P, col, wc) => part((o, k) => { limb(c, sh, P.e, 5.5 + o, k || col); limb(c, P.e, P.h, 5 + o, k || wc); if (st.face) { c.fillStyle = k || st.skin; c.beginPath(); c.arc(P.h[0], P.h[1], 2.8 + o / 2, 0, 7); c.fill(); } else fist(P, o, k, wc); });
         leg(L0, st.back, st.backWrap);
-        arm(A0, st.back, st.backWrap);
+        if (!pz.a0Late)
+            arm(A0, st.back, st.backWrap);
         part((o, k) => { limb(c, hip, sh, 11 + o, k || st.body); limb(c, c0, c1, 12.5 + o, k || st.body); });
         c.save();
         c.translate(hip[0], hip[1]);
@@ -10795,6 +10844,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         c.restore();
         if (st.onBack)
             st.onBack();
+        if (pz.a0Late)
+            arm(A0, st.back, st.backWrap);
         part((o, k) => { c.fillStyle = k || (st.face ? st.skin : st.body); c.beginPath(); c.arc(head[0], head[1], HR + o / 2, 0, 7); c.fill(); });
         c.save();
         c.translate(head[0], head[1]);
@@ -10955,11 +11006,15 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 drawKatana(c, g.G, g.a, 0, night, -1, 0, 1, "bare");
             if (swIn && pz.drawing)
                 drawKatana(c, swH, pz.blade, swL, night, swE, 0, 1, "hilt");
+            if (pz.knifeHand === 0)
+                drawHandKnife(c, pz);
             c.restore();
         };
         nst.onFront = () => {
             if (swIn && !pz.drawing)
                 drawKatana(c, swH, pz.blade, swL * swLf, night, swE, 0, swLf, "hilt");
+            if (pz.knifeHand === 1)
+                drawHandKnife(c, pz);
         };
         const J = drawHuman(c, pz, nst);
         c.shadowBlur = 0;

@@ -1330,7 +1330,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v5.14" data-en="Prototype v5.14">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v5.15" data-en="Prototype v5.15">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -4910,24 +4910,57 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         beep(300, 0.08, "sawtooth", 0.03, 150);
     }
     const CTR_HOLD = 0.22, CTR_REACH = 46;
+    function ctrArrive(P, e, ef, xEnd) {
+        const edge = ef < 0 ? xEnd + e.w / 2 - CTR_REACH - (P.x + P.w) : P.x - (xEnd + e.w / 2 + CTR_REACH);
+        let th = 0;
+        if (edge > 0) {
+            const sp = P.blocked ? 0 : Math.max(P.vxNow || runSpeed(), 0);
+            if (ef > 0 || sp < 1)
+                return 9;
+            th = edge / sp;
+        }
+        let tv = 0;
+        const need = e.y - 26 - (P.y + P.h);
+        if (need > 0) {
+            const g = G.grav || 1800, vy = P.vy || 0;
+            tv = (-vy + Math.sqrt(vy * vy + 2 * g * need)) / g;
+        }
+        return Math.max(th, tv);
+    }
     function counterTick(e, dt, frozen) {
         const c = e.ctr, P = G.player, ef = e.vx > 0 ? 1 : -1, ec = e.x + e.w / 2;
         const pc = P.x + P.w / 2, reach = frozen || ((ef < 0 ? P.x + P.w > ec - CTR_REACH && pc < ec - 4 : P.x < ec + CTR_REACH && pc > ec + 4) && P.y + P.h > e.y - 26 && P.y < e.y);
         if (!c.hit) {
-            if (e.sa > CTR_HOLD)
-                e.sa = Math.max(CTR_HOLD, e.sa - dt * (reach ? 3.5 : 1));
-            else if (reach)
-                e.sa -= dt * 3.5;
+            if (reach) {
+                c.go = true;
+                e.sa -= dt * (frozen ? 6 : 3.5);
+            }
             else {
-                c.hold = (c.hold || 0) + dt;
-                if (c.hold > 1.2) {
-                    e.ctr = null;
-                    e.sa = 0;
-                    e.acd = 0.5;
-                    if (frozen)
-                        G.caught = null;
+                const tA = ctrArrive(P, e, ef, c.x0 + c.back);
+                if (!c.go) {
+                    if (tA <= 0.5 - CTR_HOLD)
+                        c.go = true;
+                    else {
+                        c.wait = (c.wait || 0) + dt;
+                        if (c.wait > 1.5) {
+                            e.ctr = null;
+                            e.sa = 0;
+                            e.acd = 0.2;
+                        }
+                        return;
+                    }
                 }
-                return;
+                if (e.sa > CTR_HOLD)
+                    e.sa = Math.max(CTR_HOLD, e.sa - dt * clamp((e.sa - CTR_HOLD) / Math.max(tA, 0.02), 0.7, 3.5));
+                else {
+                    c.hold = (c.hold || 0) + dt;
+                    if (c.hold > 0.3) {
+                        e.ctr = null;
+                        e.sa = 0;
+                        e.acd = 0.15;
+                    }
+                    return;
+                }
             }
         }
         else

@@ -1330,7 +1330,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v5.15" data-en="Prototype v5.15">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v5.16" data-en="Prototype v5.16">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -6578,7 +6578,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             slideOnlyBlock(e, how);
             return;
         }
-        if (e.hold && how !== "dagger" && !(how === "sword" && G.player && (G.player.atkAir || !G.player.ground))) {
+        if (e.hold && how !== "dagger" && how !== "knife" && !(how === "sword" && G.player && (G.player.atkAir || !G.player.ground))) {
             if (!(e.clang > 0)) {
                 e.clang = 0.3;
                 burst(G, e.x + e.w / 2, e.y - e.h / 2, "#ffffff", 6, 140);

@@ -1330,7 +1330,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v5.18" data-en="Prototype v5.18">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v5.19" data-en="Prototype v5.19">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -7216,7 +7216,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             releaseKnife(P);
         setHud();
     }
-    const THROW_T = 0.26, THROW_REL = 0.55;
+    const THROW_T = 0.4, THROW_REL = 0.39;
     function releaseKnife(P) {
         const q = P.knifeQ;
         if (!q)
@@ -7244,6 +7244,11 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         }
         P.atkQueue = 0;
         flipCancel(P);
+        if (P.throwT > 0 && !P.throwSlide) {
+            if (P.knifeQ)
+                releaseKnife(P);
+            P.throwT = 0;
+        }
         const tk = G.tired ? 1.4 : 1;
         P.atk = 0.34 * swingK() * tk;
         P.atkDur = P.atk;
@@ -10372,26 +10377,37 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
     const lerpD = (a, b, k, dir) => { let t = b; if (dir > 0) { while (t < a) t += 2 * Math.PI; while (t - a > 2 * Math.PI) t -= 2 * Math.PI; } else { while (t > a) t -= 2 * Math.PI; while (a - t > 2 * Math.PI) t += 2 * Math.PI; } return a + (t - a) * k; };
     const lerpArmD = (A, B, k, dir) => [lerpD(A[0], B[0], k, dir), A[1] + (B[1] - A[1]) * k];
     const lerpP = (A, B, k) => [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k];
+    function kfLerp(t, keys, mix) {
+        if (t <= keys[0][0])
+            return keys[0][1];
+        for (let n = 0; n < keys.length - 1; n++) {
+            const a = keys[n], b = keys[n + 1];
+            if (t <= b[0])
+                return mix(a[1], b[1], E_S(clamp((t - a[0]) / Math.max(1e-4, b[0] - a[0]), 0, 1)));
+        }
+        return keys[keys.length - 1][1];
+    }
+    const kfNum = (a, b, k) => a + (b - a) * k, kfLeg = (A, B, k) => [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k];
     function throwPose(P, pz) {
-        const i = P.swOut || P.drawT > 0 ? 0 : 1, u = clamp(1 - P.throwT / THROW_T, 0, 1), g = sayaGeo(pz), sh = g.sh, ln = pz.lean;
-        const up = [Math.sin(ln), -Math.cos(ln)], bk = [-Math.cos(ln), -Math.sin(ln)];
+        const i = P.swOut || P.drawT > 0 ? 0 : 1, o = 1 - i, t = clamp(THROW_T - P.throwT, 0, THROW_T), TR = THROW_T * THROW_REL;
+        const gnd = P.ground && !(P.slide > 0), freeO = !(P.swOut || P.drawT > 0);
+        const L0 = pz.lean, H0 = pz.hip[1];
+        pz.lean = kfLerp(t, [[0, L0], [0.06, gnd ? 0.08 : L0], [0.125, gnd ? -0.3 : -0.15], [TR, 0.2], [0.2, gnd ? 0.55 : 0.35], [0.28, gnd ? 0.5 : 0.3], [THROW_T, L0]], kfNum);
+        if (gnd) {
+            pz.hip = [pz.hip[0], kfLerp(t, [[0, H0], [0.075, H0], [0.125, -19], [0.2, -15.2], [0.28, -15.2], [THROW_T, H0]], kfNum)];
+            pz.legs = [0, 1].map(n => kfLerp(t, [[0, pz.legs[n]], [0.075, pz.legs[n]], [0.125, n ? [-0.15, 0.35] : [0.55, 1.1]], [0.2, n ? [-0.75, 0.1] : [1.2, 1.4]], [0.28, n ? [-0.72, 0.12] : [1.15, 1.35]], [THROW_T, pz.legs[n]]], kfLeg));
+        }
+        const g = sayaGeo(pz), sh = g.sh, ln = pz.lean, up = [Math.sin(ln), -Math.cos(ln)], bk = [-Math.cos(ln), -Math.sin(ln)];
         const pouch = armIK(sh, [g.M[0] + g.D[0] * 7, g.M[1] + g.D[1] * 7]);
-        const wind = armIK(sh, [sh[0] + up[0] * 7.5 + bk[0] * 3.5, sh[1] + up[1] * 7.5 + bk[1] * 3.5]);
-        const fwd = [1.5, 0.12], base = pz.arms[i];
-        let A;
-        if (u < 0.32)
-            A = lerpArm(base, pouch, E_S(u / 0.32));
-        else if (u < 0.42)
-            A = pouch;
-        else if (u < THROW_REL)
-            A = lerpArm(pouch, wind, E_S((u - 0.42) / (THROW_REL - 0.42)));
-        else if (u < 0.7)
-            A = lerpArm(wind, fwd, E_S((u - THROW_REL) / (0.7 - THROW_REL)));
-        else
-            A = lerpArm(fwd, base, E_S((u - 0.7) / 0.3));
-        pz.arms[i] = A;
-        pz.knifeHand = u >= 0.38 && P.knifeQ ? i : null;
-        if (i === 0 && u < 0.75)
+        const wind = armIK(sh, [sh[0] + up[0] * 6.2 + bk[0] * 6.8, sh[1] + up[1] * 6.2 + bk[1] * 6.8]);
+        const base = pz.arms[i];
+        pz.arms[i] = kfLerp(t, [[0, base], [0.06, pouch], [0.075, pouch], [0.125, wind], [TR, [2.25, 0.12]], [0.2, [1.55, 0.04]], [0.28, [1.5, 0.08]], [THROW_T, base]], lerpArm);
+        if (freeO) {
+            const bo = pz.arms[o];
+            pz.arms[o] = kfLerp(t, [[0, bo], [0.075, bo], [0.125, [1.65, 0.45]], [TR, [0.9, 0.6]], [0.2, [-0.85, 0.45]], [0.28, [-0.8, 0.5]], [THROW_T, bo]], lerpArm);
+        }
+        pz.knifeHand = t >= 0.065 && P.knifeQ ? i : null;
+        if (i === 0 && t < 0.3)
             pz.a0Late = true;
     }
     function drawHandKnife(c, pz) {

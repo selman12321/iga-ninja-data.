@@ -1330,7 +1330,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v5.17" data-en="Prototype v5.17">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v5.18" data-en="Prototype v5.18">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -4876,7 +4876,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const dur = P.atkDur || 0.34, vx = P.blocked ? 0 : Math.max(P.vxNow || runSpeed(), G.speed * 1.2), g = G.grav;
         for (let k = 0; k <= 16; k++) {
             const t = dur * 0.45 * k / 16;
-            const Q = Object.assign({}, P, { x: Math.min(P.x + vx * t, e.hold ? e.x - P.w : 1e9), y: Math.min(P.y + P.vy * t + 0.5 * g * t * t, e.y - P.h), vy: P.vy + g * t, atk: Math.max(0.001, P.atk - t), ground: false, atkAir: true, atkN: 0 });
+            const Q = Object.assign({}, P, { x: Math.min(P.x + vx * t, e.hold ? e.x - P.w : 1e9), y: Math.min(P.y + P.vy * t + 0.5 * g * t * t, e.y - P.h), vy: P.vy + g * t, atk: Math.max(0.001, P.atk - t), ground: false, atkAir: true, atkN: 0, bflip: 0 });
             const uc = atkU(Q);
             if (uc > ATK_ACTIVE)
                 break;
@@ -5398,10 +5398,12 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             P.bflip = (P.ground && P.bflip < (P.bflipT || BFLIP) - 0.12) || P.spin > 0 || P.gliding || P.grab || P.rope || P.hkMode ? 0 : Math.max(0, P.bflip - dt);
         if (P.flipLand > 0)
             P.flipLand = Math.max(0, P.flipLand - dt);
+        if (P.flipRec > 0)
+            P.flipRec = Math.max(0, P.flipRec - dt);
         if (P.flipAir && P.ground && !(P.bflip > (P.bflipT || BFLIP) - 0.12)) {
             P.flipAir = false;
             if (!P.grab && !P.rope && !P.hkMode)
-                P.flipLand = 0.16;
+                P.flipLand = P.flipDir > 0 ? 0.2 : 0.16;
         }
         if (P.roll > 0)
             P.roll = Math.max(0, P.roll - dt);
@@ -7041,6 +7043,48 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             P.vy = Math.min(P.vy, -170);
     }
     const BFLIP = 0.5;
+    const FLIP_REC = 0.09;
+    function bfFrac(u) {
+        if (u < 0.14)
+            return 0.07 * (u / 0.14) * (u / 0.14);
+        if (u < 0.86) {
+            const v = (u - 0.14) / 0.72;
+            return 0.07 + 0.86 * (v * v * (3 - 2 * v));
+        }
+        const v = (u - 0.86) / 0.14;
+        return 0.93 + 0.07 * (1 - (1 - v) * (1 - v));
+    }
+    function ffFrac(u) {
+        if (u < 0.12)
+            return 0.04 * (u / 0.12) * (u / 0.12);
+        if (u < 0.82) {
+            const v = (u - 0.12) / 0.7;
+            return 0.04 + 0.9 * (v * v * (3 - 2 * v));
+        }
+        const v = (u - 0.82) / 0.18;
+        return 0.94 + 0.06 * (1 - (1 - v) * (1 - v));
+    }
+    function flipCancel(P) {
+        if (!(P.bflip > 0) || !(P.flipDir > 0))
+            return;
+        let a = ffFrac(1 - P.bflip / (P.bflipT || BFLIP)) * Math.PI * 2;
+        if (a > Math.PI)
+            a -= Math.PI * 2;
+        P.bflip = 0;
+        P.flipRecA = a;
+        P.flipRec = Math.abs(a) > 0.05 ? FLIP_REC : 0;
+    }
+    function frontFlipPose(u) {
+        if (u < 0.1)
+            return { hip: [0, -21], lean: 0.25, legs: [[-0.25, 0.1], [0.1, 0.2]], arms: [[2.3, 0.25], [2.5, 0.2]] };
+        if (u < 0.2)
+            return { hip: [0, -19], lean: 0.5, legs: [[0.9, 1.7], [1.1, 1.9]], arms: [[1.7, 0.7], [1.85, 0.6]] };
+        if (u < 0.78)
+            return { hip: [0, -17], lean: 0.6, legs: [[1.5, 2.5], [1.7, 2.6]], arms: [[1.2, 1.4], [1.35, 1.5]] };
+        if (u < 0.9)
+            return { hip: [0, -19], lean: 0.22, legs: [[0.6, 1.2], [0.8, 1.0]], arms: [[1.9, 0.45], [-1.5, 0.4]] };
+        return { hip: [0, -20], lean: 0.12, legs: [[0.15, 0.5], [0.4, 0.6]], arms: [[1.6, 0.35], [-1.4, 0.35]] };
+    }
     function backFlip() {
         if (state !== "play" || G.dead || G.player.bossLaunch || G.player.bossGrab || G.player.hkMode || G.player.grab || G.player.rope)
             return;
@@ -7055,6 +7099,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         P.vy *= 1.06;
         P.bflipT = clamp(2 * Math.abs(P.vy) / G.grav * 0.97, 0.4, 0.8);
         P.bflip = P.bflipT;
+        P.flipDir = -1;
+        P.flipRec = 0;
         stat("bflip");
     }
     function jump() {
@@ -7099,6 +7145,14 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             P.jumps = 1;
             P.ground = false;
             P.slide = 0;
+            if (!P.gliding && !(P.atk > 0)) {
+                P.spin = 0;
+                P.flipDir = 1;
+                P.flipAir = true;
+                P.flipRec = 0;
+                P.bflipT = clamp(2 * floorJump / G.grav * 0.9, 0.4, 0.8);
+                P.bflip = P.bflipT;
+            }
             stat("jump");
             if (!G.mode)
                 zst(G.zone).jumps++;
@@ -7144,6 +7198,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         G.ammo--;
         if (G.mode !== "bicak")
             save.kn = Math.max(0, (save.kn || 0) - 1);
+        flipCancel(P);
         if (P.knifeQ)
             releaseKnife(P);
         const ks = knifeSt();
@@ -7188,6 +7243,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             return;
         }
         P.atkQueue = 0;
+        flipCancel(P);
         const tk = G.tired ? 1.4 : 1;
         P.atk = 0.34 * swingK() * tk;
         P.atkDur = P.atk;
@@ -10216,7 +10272,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         return pz;
     }
     const SW_HOLD = 0.7, SW_NEED_HOLD = 0.9, SHEATH_T = 0.45, DRAW_T = 0.4, DRAW_U = 0.12, SW_GUARD = [1.25, 0.75], SW_GUARD_B = 2.25;
-    const swSpecial = P => P.slide > 0 || P.rope || P.grab || P.hkMode || P.aim != null || P.roll > 0 || (P.kick > 0) || P.gliding || P.bflip > 0 || P.quakeDown || P.spin > 0 || P.bossGrab || P.bossLaunch || (G && G.dead);
+    const swSpecial = P => P.slide > 0 || P.rope || P.grab || P.hkMode || P.aim != null || P.roll > 0 || (P.kick > 0) || P.gliding || (P.bflip > 0 && !(P.flipDir > 0)) || P.quakeDown || P.spin > 0 || P.bossGrab || P.bossLaunch || (G && G.dead);
     function swordNeed(P) {
         if (G.mode === "bicak")
             return false;
@@ -10446,6 +10502,10 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             }
             return { hip: [0, -20], lean: -0.2, legs: [[1.0, 1.9], [0.3, 1.4]], arms: [[1.1, 1.4], [-1.2, 0.5]] };
         }
+        if (P.bflip > 0 && !P.gliding && P.flipDir > 0) {
+            const u = 1 - P.bflip / (P.bflipT || BFLIP);
+            return frontFlipPose(u);
+        }
         if (P.bflip > 0 && !P.gliding) {
             const u = 1 - P.bflip / (P.bflipT || BFLIP);
             if (u < 0.08)
@@ -10457,6 +10517,10 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             if (u < 0.9)
                 return { hip: [0, -19], lean: 0.25, legs: [[0.55, 1.2], [0.75, 1.0]], arms: [[1.9, 0.4], [-1.6, 0.4]] };
             return { hip: [0, -20], lean: 0.12, legs: [[0.1, 0.45], [0.35, 0.6]], arms: [[1.6, 0.3], [-1.5, 0.35]] };
+        }
+        if (P.flipLand > 0 && P.ground && !(P.atk > 0) && P.flipDir > 0) {
+            const k = E_S(Math.min(1, P.flipLand / 0.2));
+            return { hip: [0, -20 + 8.5 * k], lean: 0.12 + 0.28 * k, legs: [[0.15 + 0.95 * k, 0.35 + 1.0 * k], [0.3 - 0.7 * k, 0.4 - 0.15 * k]], arms: [[1.3 + 0.1 * k, 0.6 + 0.4 * k], [0.8 + 0.2 * k, 0.7 + 0.6 * k]] };
         }
         if (P.flipLand > 0 && P.ground && !(P.atk > 0)) {
             const k = P.flipLand / 0.16;
@@ -10923,19 +10987,14 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         }
         else if (P.bflip > 0) {
             const u = 1 - P.bflip / (P.bflipT || BFLIP);
-            let f;
-            if (u < 0.14)
-                f = 0.07 * (u / 0.14) * (u / 0.14);
-            else if (u < 0.86) {
-                const v = (u - 0.14) / 0.72;
-                f = 0.07 + 0.86 * (v * v * (3 - 2 * v));
-            }
-            else {
-                const v = (u - 0.86) / 0.14;
-                f = 0.93 + 0.07 * (1 - (1 - v) * (1 - v));
-            }
+            const f = P.flipDir > 0 ? ffFrac(u) : bfFrac(u);
             c.translate(0, -17);
-            c.rotate(-f * Math.PI * 2);
+            c.rotate((P.flipDir > 0 ? 1 : -1) * f * Math.PI * 2);
+            c.translate(0, 17);
+        }
+        else if (P.flipRec > 0) {
+            c.translate(0, -17);
+            c.rotate(P.flipRecA * E_S(P.flipRec / FLIP_REC));
             c.translate(0, 17);
         }
         const pz = getPose(P, still), night = MAP !== "col";
@@ -16711,7 +16770,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const dur = 0.34 * swingK() * (G.tired ? 1.4 : 1), vx = P.blocked ? 0 : Math.max(P.vxNow || runSpeed(), G.speed * 1.2), g = G.grav, draw = !P.swOut || P.sheath > 0;
         for (let k = 1; k <= 12; k++) {
             const ur = 0.55 * k / 12, t = ur * dur;
-            const Q = Object.assign({}, P, { x: Math.min(P.x + vx * t, e.hold ? e.x - P.w : 1e9), y: Math.min(P.y + P.vy * t + 0.5 * g * t * t, e.y - P.h), vy: P.vy + g * t, atk: dur * (1 - ur), atkDur: dur, atkN: 0, atkDraw: draw, ground: false, atkAir: true, swOut: true, drawT: 0, sheath: 0, throwT: 0, aim: null });
+            const Q = Object.assign({}, P, { x: Math.min(P.x + vx * t, e.hold ? e.x - P.w : 1e9), y: Math.min(P.y + P.vy * t + 0.5 * g * t * t, e.y - P.h), vy: P.vy + g * t, atk: dur * (1 - ur), atkDur: dur, atkN: 0, atkDraw: draw, ground: false, atkAir: true, swOut: true, drawT: 0, sheath: 0, throwT: 0, aim: null, bflip: 0 });
             const uc = atkU(Q);
             if (uc > ATK_ACTIVE)
                 break;

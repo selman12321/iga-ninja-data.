@@ -1330,7 +1330,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v5.11" data-en="Prototype v5.11">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v5.12" data-en="Prototype v5.12">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -4791,8 +4791,11 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         if (G.deadFall)
             G.deadFall.t += dt;
         for (const e of G.enemies)
-            if (e.alive && e.sa > 0 && (e.type === "sword" || e.type === "spear"))
+            if (e.alive && e.sa > 0 && (e.type === "sword" || e.type === "spear")) {
                 e.sa = Math.max(0, e.sa - dt);
+                if (e.sa <= 0)
+                    e.ctr = null;
+            }
     }
     function updParts(S, dt) {
         if (S.hitFx && S.hitFx.length) {
@@ -4865,24 +4868,98 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         }
         beep(220, 0.35, "sawtooth", 0.06, -170);
     }
-    const CATCH_BACK = 0.16;
-    function catchPlayer(e, P) {
+    function holdNear(P, e) {
+        const gap = e.vx > 0 ? P.x - (e.x + e.w) : e.x - (P.x + P.w);
+        return gap > -10 && gap < 160 && P.y + P.h > e.y - 230 && P.y < e.y;
+    }
+    function swingWillHit(P, e, m) {
+        const dur = P.atkDur || 0.34, vx = P.blocked ? 0 : Math.max(P.vxNow || runSpeed(), G.speed * 1.2), g = G.grav;
+        for (let k = 0; k <= 16; k++) {
+            const t = dur * 0.45 * k / 16;
+            const Q = Object.assign({}, P, { x: Math.min(P.x + vx * t, e.hold ? e.x + 4 - P.w : 1e9), y: Math.min(P.y + P.vy * t + 0.5 * g * t * t, e.y - P.h), vy: P.vy + g * t, atk: Math.max(0.001, P.atk - t), ground: false, atkAir: true, atkN: 0 });
+            const uc = atkU(Q);
+            if (uc > ATK_ACTIVE)
+                break;
+            const pz = getPose(Q, false);
+            if (!pz.atk)
+                continue;
+            const sg = bladeSegWorld(Q, pz, uc);
+            if (segHitsRect(sg[0], sg[1], e.x - m, e.y - e.h - m, e.x + e.w + m, e.y))
+                return true;
+        }
+        return false;
+    }
+    function holdBack(e, b) {
+        if (e.hx0 == null)
+            e.hx0 = e.x;
+        let lo = e.hx0 - 90, hi = e.hx0 + 90;
+        const cx = e.x + e.w / 2, q = G.plats && G.plats.find(q => q.x <= cx && q.x + q.w >= cx && Math.abs(q.y - e.y) < 6);
+        if (!q)
+            return 0;
+        lo = Math.max(lo, q.x + 4);
+        hi = Math.min(hi, q.x + q.w - e.w - 4);
+        return clamp(e.x + b, Math.min(lo, e.x), Math.max(hi, e.x)) - e.x;
+    }
+    function startCounter(e, P) {
         const ef = e.vx > 0 ? 1 : -1;
-        const need = ef < 0 ? P.x + P.w + 14 - e.x : e.x + e.w + 14 - P.x;
-        e.sa = 0;
+        const need = ef < 0 ? P.x + P.w + 16 - e.x : e.x + e.w + 16 - P.x;
+        e.ctr = { x0: e.x, back: holdBack(e, -ef * clamp(need, 26, 46)), hit: false, k0: 0 };
+        e.sa = 0.5;
         e.hz = null;
-        G.caught = e;
-        G.caughtFx = { t: 0, ex0: e.x, back: -ef * clamp(need, 20, 46), sw: false };
-        P.vy = Math.max(P.vy, 0);
+        addText(e.x + e.w / 2, e.y - e.h - 12, "!", "#ff5a3c");
         beep(300, 0.08, "sawtooth", 0.03, 150);
     }
+    function counterTick(e, dt, frozen) {
+        const c = e.ctr, P = G.player;
+        e.sa = Math.max(0, e.sa - dt);
+        const p = 1 - e.sa / 0.5, k = clamp((clamp((p - 0.12) / 0.42, 0, 1) - c.k0) / (1 - c.k0), 0, 1);
+        e.x = c.x0 + c.back * k * k * (3 - 2 * k);
+        if (!c.hit && e.sa <= 0.18) {
+            c.hit = true;
+            const ef = e.vx > 0 ? 1 : -1;
+            const reach = frozen || ((ef < 0 ? P.x + P.w > e.x - 58 && P.x < e.x + e.w : P.x < e.x + e.w + 58 && P.x + P.w > e.x) && P.y + P.h > e.y - 80 && P.y < e.y);
+            if (reach && !G.dead && !(G.inv > 0)) {
+                G.caught = null;
+                swordHitFx(P.x + P.w / 2, P.y + P.h * 0.45, ef, null);
+                die(e.msg, false, false, "enemy", "blade");
+                return;
+            }
+        }
+        if (e.sa <= 0) {
+            e.ctr = null;
+            e.acd = 0.8;
+            if (frozen)
+                G.caught = null;
+        }
+    }
+    function catchPlayer(e, P) {
+        if (e.ctr && e.type === "sword" && !e.ctr.hit) {
+            const c = e.ctr, ef = e.vx > 0 ? 1 : -1, p = 1 - e.sa / 0.5, kk = clamp((p - 0.12) / 0.42, 0, 0.95);
+            const need = ef < 0 ? P.x + P.w + 16 - e.x : e.x + e.w + 16 - P.x;
+            c.x0 = e.x;
+            c.back = holdBack(e, -ef * clamp(need, 0, 60));
+            c.k0 = kk;
+        }
+        if (!e.ctr) {
+            if (e.type === "spear") {
+                e.ctr = { x0: e.x, back: 0, hit: false };
+                e.sa = 0.5;
+            }
+            else
+                startCounter(e, P);
+        }
+        e.hz = null;
+        G.caught = e;
+        P.vy = Math.max(P.vy, 0);
+        P.atk = 0;
+        P.atkCd = Math.max(P.atkCd || 0, 0.3);
+    }
     function caughtTick(dt) {
-        const e = G.caught, P = G.player, c = G.caughtFx;
+        const e = G.caught, P = G.player;
         G.t += dt;
         updParts(G, dt);
-        if (!e.alive || e.ko) {
+        if (!e.alive || e.ko || !e.ctr) {
             G.caught = null;
-            G.caughtFx = null;
             return;
         }
         P.atk = Math.max(0, P.atk - dt);
@@ -4895,24 +4972,17 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                 P.ground = true;
             }
         }
-        c.t += dt;
-        if (c.t < CATCH_BACK) {
-            const k = c.t / CATCH_BACK;
-            e.x = c.ex0 + c.back * (1 - (1 - k) * (1 - k));
+        if (e.type === "spear") {
+            e.sa = Math.max(0, e.sa - dt);
+            if (e.sa <= 0.2) {
+                G.caught = null;
+                e.ctr = null;
+                swordHitFx(P.x + P.w / 2, P.y + P.h * 0.45, e.vx > 0 ? 1 : -1, null);
+                die(e.msg, false, false, "enemy", "blade");
+            }
             return;
         }
-        if (!c.sw) {
-            c.sw = true;
-            e.x = c.ex0 + c.back;
-            e.sa = e.type === "spear" ? 0.34 : 0.3;
-        }
-        e.sa -= dt;
-        if (e.sa <= 0.18) {
-            G.caught = null;
-            G.caughtFx = null;
-            swordHitFx(P.x + P.w / 2, P.y + P.h * 0.45, e.vx > 0 ? 1 : -1, null);
-            die(e.msg, false, false, "enemy", "blade");
-        }
+        counterTick(e, dt, true);
     }
     function update(dt) {
         if (G.caught) {
@@ -5645,10 +5715,13 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             G.hidden = !G.dead && !(G.reveal > 0) && G.props.some(o => o.type === "tree" && pc > o.sh0 && pc < o.sh1 && Math.abs(feet - o.y) < 22);
             G.hideA = (G.hideA || 0) + ((G.hidden ? 1 : 0) - (G.hideA || 0)) * Math.min(1, dt * 8);
         }
-        let airUs = null, airPz = null, airLive = true;
+        let airUs = null, airPz = null, airLive = true, swNew = false, swEnd = false;
         if (P.atk > 0 && P.atkAir) {
             const u1 = atkU(P), u0 = Math.min(u1, P.atkUPrev == null ? u1 : P.atkUPrev);
             airLive = u0 <= ATK_ACTIVE;
+            swNew = P.atkLive == null && airLive;
+            swEnd = P.atkLive === true && !airLive;
+            P.atkLive = airLive;
             if ((P.atkN || 0) === 0) {
                 const pz = getPose(P, false), ue = Math.min(u1, ATK_ACTIVE);
                 if (pz.atk) {
@@ -5658,14 +5731,25 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             }
             P.atkUPrev = u1;
         }
+        if (P.atk > 0 && !P.atkAir && P.atkLive == null) {
+            P.atkLive = false;
+            swNew = !G.arena && !save.creator;
+        }
+        if ((swNew || swEnd) && (!P.atkAir || (P.atkN || 0) === 0) && !G.arena && !save.creator)
+            for (const e of G.enemies)
+                if (e.hold && e.alive && !e.ko && !e.ctr && holdNear(P, e) && (swEnd || !P.atkAir || !swingWillHit(P, e, 6)))
+                    startCounter(e, P);
         for (const e of G.enemies) {
             if (!e.alive) {
                 e.vy += 1800 * dt;
                 e.fall += e.vy * dt;
                 continue;
             }
-            if (e.x - G.cam < W + (e.type === "tower" ? 240 : 160))
+            if (e.x - G.cam < W + (e.type === "tower" ? 240 : 160)) {
                 enemyAI(e, dt, P);
+                if (G.dead)
+                    return;
+            }
             if (e.state === "lurk")
                 continue;
             if (e.clang > 0)
@@ -5687,7 +5771,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                     swordHitFx(hx, hy, swordFace, e.alive ? null : e);
                 }
                 swordFxApply(e, swordFace);
-                continue;
+                if (!(e.hold && e.alive))
+                    continue;
             }
             if (sliding && P.ground && ex1 < P.x + P.w + 12 && ex2 > P.x - 4 && py2 > ey1 && py1 < e.y) {
                 kill(e, "slide");
@@ -6139,6 +6224,10 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const blind = !!G.hidden && Math.abs((P.x + P.w / 2) - (e.x + e.w / 2)) > HIDE_R;
         switch (e.type) {
             case "sword": {
+                if (e.ctr) {
+                    counterTick(e, dt, false);
+                    break;
+                }
                 if (e.sa > 0) {
                     e.sa -= dt;
                     if (e.sa < 0.18 && e.sa > 0)
@@ -6151,6 +6240,10 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
                     e.acd -= dt;
                 const dx = (P.x + P.w / 2) - (e.x + e.w / 2);
                 if (!G.dead && !blind && !(e.acd > 0) && Math.abs(dx) < 72 && Math.abs(dx) > 8 && (dx < 0) === (face < 0) && Math.abs(P.y + P.h - e.y) < 45 && (!e.hold || P.ground)) {
+                    if (e.hold) {
+                        startCounter(e, P);
+                        break;
+                    }
                     e.sa = 0.5;
                     addText(e.x + e.w / 2, e.y - e.h - 12, "!", "#ff5a3c");
                     beep(300, 0.08, "sawtooth", 0.03, 150);
@@ -7041,6 +7134,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         P.atkN = !P.ground || P.vy < -40 ? 0 : G.t - (P.atkT0 == null ? -9 : P.atkT0) < 0.75 && P.atkN === 2 ? 1 : 2;
         P.atkT0 = G.t;
         P.atkUPrev = 0;
+        P.atkLive = null;
         P.atkAir = !P.ground;
         P.atkCd = 0.38 * swingK() * tk;
         G.stam = Math.max(0, G.stam - swordCost());
@@ -8077,6 +8171,11 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const P = G.player, deathX = P.x;
         G.caught = null;
         G.deadFall = null;
+        for (const e of G.enemies)
+            if (e.ctr) {
+                e.ctr = null;
+                e.sa = 0;
+            }
         P.quakeDown = 0;
         G.qClock = 0;
         P.hk = null;

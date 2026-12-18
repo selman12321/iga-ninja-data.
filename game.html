@@ -1330,7 +1330,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         </div>
       </div>
     </div>
-    <div class="ver" id="verLbl" data-tr="Prototip v5.13" data-en="Prototype v5.13">Prototip v3.67</div>
+    <div class="ver" id="verLbl" data-tr="Prototip v5.14" data-en="Prototype v5.14">Prototip v3.67</div>
     <button id="devBtn">GELİŞTİRİCİ: KAPALI</button>
   </section>
 
@@ -4876,7 +4876,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const dur = P.atkDur || 0.34, vx = P.blocked ? 0 : Math.max(P.vxNow || runSpeed(), G.speed * 1.2), g = G.grav;
         for (let k = 0; k <= 16; k++) {
             const t = dur * 0.45 * k / 16;
-            const Q = Object.assign({}, P, { x: Math.min(P.x + vx * t, e.hold ? e.x + 4 - P.w : 1e9), y: Math.min(P.y + P.vy * t + 0.5 * g * t * t, e.y - P.h), vy: P.vy + g * t, atk: Math.max(0.001, P.atk - t), ground: false, atkAir: true, atkN: 0 });
+            const Q = Object.assign({}, P, { x: Math.min(P.x + vx * t, e.hold ? e.x - P.w : 1e9), y: Math.min(P.y + P.vy * t + 0.5 * g * t * t, e.y - P.h), vy: P.vy + g * t, atk: Math.max(0.001, P.atk - t), ground: false, atkAir: true, atkN: 0 });
             const uc = atkU(Q);
             if (uc > ATK_ACTIVE)
                 break;
@@ -4909,19 +4909,36 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         addText(e.x + e.w / 2, e.y - e.h - 12, "!", "#ff5a3c");
         beep(300, 0.08, "sawtooth", 0.03, 150);
     }
+    const CTR_HOLD = 0.22, CTR_REACH = 46;
     function counterTick(e, dt, frozen) {
-        const c = e.ctr, P = G.player, ef = e.vx > 0 ? 1 : -1;
-        const front = ef < 0 ? P.x + P.w > e.x - 58 && P.x < e.x + e.w : P.x < e.x + e.w + 58 && P.x + P.w > e.x;
-        const close = !c.hit && e.sa > 0.18 && front && P.y + P.h > e.y - 44 && P.y < e.y;
-        e.sa = Math.max(0, e.sa - dt * (close ? 3.5 : 1));
+        const c = e.ctr, P = G.player, ef = e.vx > 0 ? 1 : -1, ec = e.x + e.w / 2;
+        const pc = P.x + P.w / 2, reach = frozen || ((ef < 0 ? P.x + P.w > ec - CTR_REACH && pc < ec - 4 : P.x < ec + CTR_REACH && pc > ec + 4) && P.y + P.h > e.y - 26 && P.y < e.y);
+        if (!c.hit) {
+            if (e.sa > CTR_HOLD)
+                e.sa = Math.max(CTR_HOLD, e.sa - dt * (reach ? 3.5 : 1));
+            else if (reach)
+                e.sa -= dt * 3.5;
+            else {
+                c.hold = (c.hold || 0) + dt;
+                if (c.hold > 1.2) {
+                    e.ctr = null;
+                    e.sa = 0;
+                    e.acd = 0.5;
+                    if (frozen)
+                        G.caught = null;
+                }
+                return;
+            }
+        }
+        else
+            e.sa = Math.max(0, e.sa - dt);
         const p = 1 - e.sa / 0.5, k = clamp((clamp((p - 0.12) / 0.42, 0, 1) - c.k0) / (1 - c.k0), 0, 1);
         e.x = c.x0 + c.back * k * k * (3 - 2 * k);
         if (!c.hit && e.sa <= 0.18) {
             c.hit = true;
-            const reach = frozen || ((ef < 0 ? P.x + P.w > e.x - 58 && P.x < e.x + e.w : P.x < e.x + e.w + 58 && P.x + P.w > e.x) && P.y + P.h > e.y - 52 && P.y < e.y);
             if (reach && !G.dead && !(G.inv > 0)) {
                 G.caught = null;
-                swordHitFx(P.x + P.w / 2, P.y + P.h * 0.45, ef, null);
+                swordHitFx(ef < 0 ? P.x + P.w - 2 : P.x + 2, clamp(e.y - 12, P.y + 4, P.y + P.h - 4), ef, null);
                 die(e.msg, false, false, "enemy", "blade");
                 return;
             }
@@ -5760,8 +5777,8 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
             const rear = swordFx() === "rear" ? 40 : 0;
             const swordL = swordFace < 0 ? P.x - swordRange() - 10 : P.x - 12 - rear;
             const swordR = swordFace < 0 ? P.x + P.w + 12 + rear : P.x + P.w + swordRange() + 10;
-            if (e.hold && !e.ko && P.x + P.w > ex1 + 4 && P.x < ex2 && py2 > e.y - 200) {
-                P.x = ex1 + 4 - P.w;
+            if (e.hold && !e.ko && P.x + P.w > ex1 && P.x < ex2 && py2 > e.y - 200) {
+                P.x = ex1 - P.w;
                 P.blocked = true;
             }
             if (P.atk > 0 && airLive && ex1 < swordR && ex2 > swordL && py2 > ey1 - swordVT() && py1 < e.y && (!airUs || airUs.some(u => { const sg = bladeSegWorld(P, airPz, u); return segHitsRect(sg[0], sg[1], ex1, ey1, ex2, e.y); }))) {
@@ -16606,7 +16623,7 @@ button:not(.ab):active,button:not(.ab).tapd,.item:active,.item.tapd,.chip:active
         const dur = 0.34 * swingK() * (G.tired ? 1.4 : 1), vx = P.blocked ? 0 : Math.max(P.vxNow || runSpeed(), G.speed * 1.2), g = G.grav, draw = !P.swOut || P.sheath > 0;
         for (let k = 1; k <= 12; k++) {
             const ur = 0.55 * k / 12, t = ur * dur;
-            const Q = Object.assign({}, P, { x: Math.min(P.x + vx * t, e.hold ? e.x + 4 - P.w : 1e9), y: Math.min(P.y + P.vy * t + 0.5 * g * t * t, e.y - P.h), vy: P.vy + g * t, atk: dur * (1 - ur), atkDur: dur, atkN: 0, atkDraw: draw, ground: false, atkAir: true, swOut: true, drawT: 0, sheath: 0, throwT: 0, aim: null });
+            const Q = Object.assign({}, P, { x: Math.min(P.x + vx * t, e.hold ? e.x - P.w : 1e9), y: Math.min(P.y + P.vy * t + 0.5 * g * t * t, e.y - P.h), vy: P.vy + g * t, atk: dur * (1 - ur), atkDur: dur, atkN: 0, atkDraw: draw, ground: false, atkAir: true, swOut: true, drawT: 0, sheath: 0, throwT: 0, aim: null });
             const uc = atkU(Q);
             if (uc > ATK_ACTIVE)
                 break;

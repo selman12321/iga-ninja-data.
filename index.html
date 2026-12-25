@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Iga Ninja</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0d1130">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0d1130}
+body{display:grid;place-items:center;padding:20px;font-family:"Baloo 2",ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;color:#fffaf0;background:radial-gradient(120% 90% at 50% 0,#28306f 0,#141a44 46%,#0a0d24 100%)}
+form{width:min(340px,100%);display:grid;gap:14px;text-align:center}
+h1{margin:0 0 6px;font-size:clamp(34px,11vh,52px);line-height:1;font-weight:800;color:#ffd04a;text-shadow:0 3px 0 #7a4a08,0 8px 22px rgba(0,0,0,.45)}
+input,button{width:100%;height:52px;border-radius:999px;font:700 18px/1 inherit;font-family:inherit;text-align:center;outline:0;-webkit-appearance:none;appearance:none}
+input{border:2px solid #5674e0;background:#0b1034;color:#fffaf0;padding:0 22px}
+input::placeholder{color:#98a2d8}
+input:focus{border-color:#ffd04a}
+button{border:2px solid #7a4a08;background:linear-gradient(#ffe27a,#ffc22e 55%,#f3a514);color:#2b1a06;font-weight:800;font-size:20px;cursor:pointer}
+button:focus-visible{box-shadow:0 0 0 3px #fff}
+#bar{height:18px;border-radius:999px;background:#0b1034;border:2px solid #5674e0;overflow:hidden;margin:17px 0}
+#bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(#ffe27a,#f3a514)}
+#msg{min-height:22px;font-weight:700;font-size:16px;color:#ff9b93}
+.sal{animation:sal .35s}
+@keyframes sal{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+@media (prefers-reduced-motion:reduce){.sal{animation:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<form id="f">
+<h1>Iga Ninja</h1>
+<div id="gir" hidden><div style="display:grid;gap:14px"><input id="p" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false"><button id="b"></button></div></div>
+<div id="bar" role="progressbar" hidden><i></i></div>
+<div id="msg" role="alert"></div>
+</form>
+<script>
+(() => {
+    const $ = i => document.getElementById(i), tr = /^tr/i.test(navigator.language || "tr"), T = (a, b) => tr ? a : b, KEY = "iga-web-anahtar";
+    const oku = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, yaz = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { } };
+    const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), hata = t => { $("msg").textContent = t; };
+    $("p").placeholder = T("Parola", "Password");
+    $("p").setAttribute("aria-label", T("Parola", "Password"));
+    $("b").textContent = T("Oyna", "Play");
+    const giris = () => { $("bar").hidden = true; $("gir").hidden = false; };
+    const aes = raw => crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+    const boy = {}, top = {};
+    function ilerle(k, n, t) {
+        boy[k] = n;
+        top[k] = t;
+        const a = Object.values(boy).reduce((x, y) => x + y, 0), b = Object.values(top).reduce((x, y) => x + y, 0);
+        $("bar").firstElementChild.style.width = Math.min(100, a / b * 100) + "%";
+    }
+    async function indir(ad, surum, tahmin) {
+        const url = ad + ".bin?v=" + surum;
+        let kutu = null;
+        try { kutu = await caches.open("iga-ninja"); } catch (e) { }
+        const eski = kutu && await kutu.match(url).catch(() => null);
+        if (eski) {
+            const d = new Uint8Array(await eski.arrayBuffer());
+            ilerle(ad, tahmin, tahmin);
+            return d;
+        }
+        const r = await fetch(url);
+        if (!r.ok) throw new Error("ag");
+        const t = +r.headers.get("content-length") || tahmin, rd = r.body.getReader(), par = [];
+        let n = 0;
+        for (;;) {
+            const { done, value } = await rd.read();
+            if (done) break;
+            par.push(value);
+            n += value.length;
+            ilerle(ad, n, Math.max(t, n));
+        }
+        const bl = new Blob(par);
+        if (kutu) try {
+            for (const q of await kutu.keys()) if (new URL(q.url).pathname.endsWith("/" + ad + ".bin")) await kutu.delete(q);
+            await kutu.put(url, new Response(bl));
+        } catch (e) { }
+        return new Uint8Array(await bl.arrayBuffer());
+    }
+    async function coz(d, k) {
+        const v = new DataView(d.buffer, d.byteOffset, d.byteLength), out = [];
+        if (v.getUint32(0) !== 0x49474e31) throw new Error("kutu");
+        for (let o = 12, i = 0; ; i++) {
+            const n = v.getUint32(o), son = d[o + 4], iv = new Uint8Array(12);
+            iv.set(d.subarray(4, 12));
+            new DataView(iv.buffer).setUint32(8, i);
+            out.push(await crypto.subtle.decrypt({ name: "AES-GCM", iv, additionalData: new Uint8Array([son]) }, k, d.subarray(o + 5, o + 5 + n)));
+            o += 5 + n;
+            if (son === 1) return out;
+        }
+    }
+    async function ac(raw) {
+        $("gir").hidden = true;
+        $("bar").hidden = false;
+        hata("");
+        const k = await aes(raw), s = await (await fetch("s.json?t=" + Date.now(), { cache: "no-store" })).json();
+        [["g", 8.4e6], ["vid", 12.8e6], ["ara", 16.5e6]].forEach(([a, n]) => ilerle(a, 0, n));
+        const film = async (ad, no, n) => URL.createObjectURL(new Blob(await coz(await indir(ad, no, n), k), { type: "video/mp4" }));
+        const [g, vid, ara] = await Promise.all([indir("g", s.v, 8.4e6).then(d => coz(d, k)), film("vid", s.vid, 12.8e6), film("ara", s.ara, 16.5e6)]);
+        let h = await new Response(new Blob(g).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+        h = h.split('"assets/hikaye.mp4"').join(JSON.stringify(vid)).split('"assets/ara-hikaye.mp4"').join(JSON.stringify(ara));
+        document.open();
+        document.write(h);
+        document.close();
+    }
+    const sorun = e => { giris(); hata(e && e.message === "kutu" || e && e.name === "OperationError" ? T("Oyun açılamadı", "Could not open the game") : T("Bağlantı kurulamadı", "Connection failed")); };
+    $("f").onsubmit = async e => {
+        e.preventDefault();
+        const w = $("p").value.replace(/[ıİ]/g, "i").toLowerCase().replace(/[^a-z0-9]/g, "");
+        if (!w || $("b").disabled) return;
+        $("b").disabled = true;
+        hata("");
+        try {
+            const j = await (await fetch("w.json", { cache: "no-store" })).json();
+            const t = await crypto.subtle.importKey("raw", new TextEncoder().encode(w), "PBKDF2", false, ["deriveKey"]);
+            const kk = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: b64(j.tuz), iterations: j.tur }, t, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+            let raw;
+            try { raw = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(j.iv) }, kk, b64(j.k))); }
+            catch (x) {
+                hata(T("Parola yanlış", "Wrong password"));
+                $("p").select();
+                $("f").classList.remove("sal");
+                void $("f").offsetWidth;
+                $("f").classList.add("sal");
+                return;
+            }
+            yaz(KEY, btoa(String.fromCharCode(...raw)));
+            $("p").blur();
+            await ac(raw);
+        } catch (x) { sorun(x); }
+        finally { if ($("b")) $("b").disabled = false; }
+    };
+    try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch (e) { }
+    const sesAc = () => {
+        try {
+            window.__ac = window.__ac || new (window.AudioContext || window.webkitAudioContext)();
+            if (window.__ac.state !== "running") window.__ac.resume().catch(() => { });
+        } catch (e) { }
+    };
+    for (const o of ["pointerup", "touchend", "click", "keydown"]) addEventListener(o, sesAc, { passive: true, capture: true });
+    const kayit = oku(KEY);
+    if (kayit) ac(b64(kayit)).catch(e => { if (e && e.name === "OperationError") yaz(KEY, null); sorun(e); });
+    else giris();
+})();
+</script>
+</body>
+</html>
